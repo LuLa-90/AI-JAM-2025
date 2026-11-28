@@ -515,7 +515,7 @@ The rules check the **colliders**, not the looks. The fancy model can be anythin
    - the weapon touches the arm;
    - **the camera** (`RobotCameraSensor`) touches the body or a bumper with its model. It must not hang in the air or sit on the arm or the wheels;
    - **the rear target** (`ButtMarker`): its `Cylinder` touches the body and the `MarkerHitPoint` ball. `MarkerHitPoint` must not touch anything else, so that the opponent's sensor can see it. Both colliders can be moved; their size must not change;
-   - **parts must not hide inside each other.** At their original places the part prefabs overlap slightly (for example Wheels_Shape1 and Bumper_Shape1 by 4.5 cm), and that overlap is fine. Only what is extra counts: a wheel may reach into the body at most **2 cm** more, and into a bumper at most **0.5 cm** more, than in the original layout. So you can move a bumper away from the wheels, but not onto them.
+   - **parts must not hide inside each other.** At their original places the part prefabs overlap slightly (for example Wheels_Shape1 and Bumper_Shape1 by 4.5 cm), and that overlap is fine. Only what is extra counts: a wheel may reach into the body at most **2 cm** more than in the original layout. A bumper may overlap the wheels.
 4. **Size and placement.** The part prefabs are made so that at position (0, 0, 0) under the body they sit in the right place. The shift is measured from that place. Every part has its own limits:
 
    | Part (collider) | Resize | Shift | Rotation |
@@ -650,7 +650,7 @@ This chapter is for the director, the referee and those who look after validatio
   - the part groups and their counts (minimum, maximum, maximum per prefab);
   - for every group `Scale Tolerance Percent` (allowed change of collider size), `Scale Tolerance Percent Y` (a different limit for the Y axis, 50 for the arm; 0 = the same as the other axes), `Move` (`Free` = freely, `Fixed` = no shift and no rotation, `Fixed Position` = no shift, free rotation, `Percent Of Size` = a shift by a share of its own size) and `Move Percent Of Size`;
   - `Battery Move Metres` (5 cm): the allowed shift of the battery; its size and rotation are fixed;
-  - `Max Wheel Body Penetration` (2 cm) and `Max Wheel Bumper Penetration` (0.5 cm): how much deeper a wheel may reach into the body and into a bumper than the prefabs overlap at their original places;
+  - `Max Wheel Body Penetration` (2 cm): how much deeper a wheel may reach into the body than the prefabs overlap at their original places;
   - tolerances for the arena and the start markers;
   - `Behavior Name`, `Vector Observation Size` (10), the robot template, the reference arena and the palette.
 - **The agent-view colours** are in `Assets/Validation/VisionPalette.asset`, one material per role (background, robot part, trap, bonus, battery). Changing a colour in the palette recolours the matching material including its glow (emission), so all prefabs pick it up. Materials whose colour you do not change stay untouched, so that last year's robots see what they were trained on.

@@ -60,7 +60,6 @@ namespace AIJam.Validation {
         [Header("Attachment (penetration in metres)")]
         public float MinAttachmentPenetration = 0.0001f;
         public float MaxWheelBodyPenetration = 0.02f;
-        public float MaxWheelBumperPenetration = 0.005f;
 
         [Header("Vision")]
         public VisionPalette Palette;

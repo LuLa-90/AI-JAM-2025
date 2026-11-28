@@ -221,8 +221,10 @@ namespace AIJam.Validation.Tests {
         }
 
         [Test]
-        public void Validator_BumperPushedBackOverTheWheels_Fails() {
-            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition = new Vector3(0f, 0f, -0.05f)), "Attachment", "bumper");
+        public void Validator_BumperPushedBackOverTheWheels_IsAllowed() {
+            // bumpers are free to sit anywhere on the body, also over the wheels
+            var f = Robot(r => Find(r, "Bumper_Shape1").localPosition = new Vector3(0f, 0f, -0.05f));
+            Assert.IsFalse(Has(f, "Attachment") || Has(f, "Position"), string.Join("\n", f));
         }
 
         [Test]

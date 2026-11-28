@@ -333,13 +333,6 @@ namespace AIJam.Validation {
                     float maxBody = PartCatalog.DefaultOverlap(p.Print.Prefab, body.Print?.Prefab, Solid) + c.Rules.MaxWheelBodyPenetration;
                     if (deepest > maxBody)
                         c.Err("Attachment", $"'{p.Root.name}' sinks {deepest:F3} m into the body (max {maxBody:F3}: the prefabs' own overlap + {c.Rules.MaxWheelBodyPenetration}).", p.Root);
-                    foreach (var bumper in bumpers) {
-                        float bump = 0f;
-                        foreach (var a in own) foreach (var b in PartCatalog.OwnColliders(bumper.Root).Where(Solid)) bump = Mathf.Max(bump, Penetration(a, b));
-                        float maxBump = PartCatalog.DefaultOverlap(p.Print.Prefab, bumper.Print.Prefab, Solid) + c.Rules.MaxWheelBumperPenetration;
-                        if (bump > maxBump)
-                            c.Err("Attachment", $"'{p.Root.name}' sinks {bump:F3} m into bumper '{bumper.Root.name}' (max {maxBump:F3}: the prefabs' own overlap + {c.Rules.MaxWheelBumperPenetration}). Move the bumper away from the wheels.", p.Root);
-                    }
                 }
             }
         }

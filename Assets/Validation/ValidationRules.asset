@@ -75,7 +75,6 @@ MonoBehaviour:
   PhysicsTolerance: 0.0001
   MinAttachmentPenetration: 0.0001
   MaxWheelBodyPenetration: 0.02
-  MaxWheelBumperPenetration: 0.005
   Palette: {fileID: 11400000, guid: f496d9e9f65a2c04ea98730c24377a81, type: 2}
   ReferenceArena: {fileID: 680453617655590830, guid: 6560c5679fcc66743b63061c3ed4b8f7, type: 3}
   ArenaPositionTolerance: 0.005
