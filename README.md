@@ -203,6 +203,38 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
 > }
 > ```
 
+> **Udalosti zápasu.** `TournamentManager` v turnajovej scéne má tri udalosti (UnityEvent). Vlastný skript sa na ne prihlási a spustí efekty, vizuály alebo hudbu presne v danej chvíli:
+>
+> | Udalosť | Kedy sa vyvolá |
+> |---|---|
+> | `OnRoundBegin` | rozhodca spustí kolo medzerníkom: zaznie názov kola a začne odpočítavanie 3-2-1. Roboty ešte stoja. |
+> | `OnFightStarted` | po odpočítaní sa roboty uvoľnia (nápis „FIGHT!!"). |
+> | `OnBreak` | rozhodca roboty rozdelí (W ×2, „Lack of Action, Fight!"). |
+>
+> Udalosti sa vyvolajú v každom kole. V trénovacej a validačnej scéne `TournamentManager` nie je, preto skript musí fungovať aj bez neho.
+>
+> ```csharp
+> using Turnaj;
+> using UnityEngine;
+>
+> public class FightIntro : MonoBehaviour {
+>     private TournamentManager manager;
+>
+>     private void OnEnable() {
+>         manager = FindAnyObjectByType<TournamentManager>();   // mimo turnajovej scény je null
+>         if (manager != null) manager.OnFightStarted.AddListener(StartShow);
+>     }
+>
+>     private void OnDisable() {
+>         if (manager != null) manager.OnFightStarted.RemoveListener(StartShow);
+>     }
+>
+>     private void StartShow() {
+>         // tu spustite hudbu, efekty, animáciu...
+>     }
+> }
+> ```
+
 Presné pravidlá arény: [6.3 Aréna](#63-aréna).
 
 ### 2.3 Tímový asset
@@ -729,10 +761,10 @@ Po prezentáciách skontrolujte tímy po jednom vo validačnej scéne ([kapitola
 
 ### 7.5 Priebeh zápasu v scéne
 1. **Čakacia obrazovka** (po Play a medzi kolami): „Tím A vs Tím B", názov kola a pomaly krúžiaca kamera. Roboty stoja zmrazené.
-2. **Medzerník:** zaznie „Round 1" (alebo „Round 2", „Final round"), beží odpočítavanie 3-2-1, potom „FIGHT!!" a roboty sa uvoľnia.
+2. **Medzerník:** zaznie „Round 1" (alebo „Round 2", „Final round"), beží odpočítavanie 3-2-1, potom „FIGHT!!" a roboty sa uvoľnia. Pri stlačení medzerníka sa vyvolá udalosť `OnRoundBegin` a pri uvoľnení robotov `OnFightStarted`; na udalosti `TournamentManager` sa môžu prihlásiť skripty tímov ([2.2](#22-domáca-aréna)).
 3. **Počas kola** sú na obrazovke panely HP oboch tímov, skóre kôl a časovač, ktorý pod 10 s sčervenie.
 4. **Návrat po páde alebo prevrátení:** robot sa vracia na svoju značku. Ak je súper bližšie než 0,5 m od nej, použije sa bod zrkadlený cez stred arény.
-5. **Rozdeľovač (W ×2):** každý robot dostane jednorazový odraz od súpera s miernym nadvihnutím. Sám nespôsobuje poškodenie, ale pád, ktorý vyvolá, sa trestá ako zvyčajne. Má prestávku 1 s. Zaznie hlas „Lack of Action, Fight!" a ten istý nápis je na obrazovke, kým hlas hovorí (asi 3 s).
+5. **Rozdeľovač (W ×2):** každý robot dostane jednorazový odraz od súpera s miernym nadvihnutím. Sám nespôsobuje poškodenie, ale pád, ktorý vyvolá, sa trestá ako zvyčajne. Má prestávku 1 s. Zaznie hlas „Lack of Action, Fight!" a ten istý nápis je na obrazovke, kým hlas hovorí (asi 3 s). Vyvolá sa udalosť `OnBreak`.
 6. **Koniec kola:** krátka správa o víťazovi a návrat na čakaciu obrazovku s názvom ďalšieho kola. „Flawless victory" zaznie, keď má víťaz kola na ukazovateli viac než 51 % HP.
 7. **Výmena arény:** objekty, ktoré aréna vytvorila mimo seba, scéna pri zmene kola zničí a vypíše varovanie do konzoly.
 8. **Koniec zápasu:** obrazovka víťaza so skóre a ligovými bodmi. V Inspectore je rovnaký súhrn a riadok za každé kolo; tlačidlo **Copy result to clipboard** ho skopíruje na zapísanie na web.

@@ -96,5 +96,63 @@ namespace Turnaj.Tests {
             Assert.AreEqual(1.5f, MatchRules.SeparatorTextSeconds(0f), 1e-4f, "no clip assigned");
             Assert.AreEqual(1.5f, MatchRules.SeparatorTextSeconds(0.3f), 1e-4f, "a very short clip");
         }
+
+        [Test]
+        public void FightStarted_IsInvokedOnce_WhenTheRobotsAreReleased() {
+            var go = new GameObject("manager");
+            try {
+                var manager = go.AddComponent<TournamentManager>();
+                int calls = 0;
+                manager.OnFightStarted.AddListener(() => calls++);
+                Assert.AreEqual(0, calls, "nothing before the countdown ends");
+
+                typeof(TournamentManager)
+                    .GetMethod("ReleaseRobots", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .Invoke(manager, null);
+
+                Assert.AreEqual(1, calls);
+                Assert.AreEqual(MatchPhase.Fight, manager.Phase, "the robots are already free when listeners run");
+            } finally { Object.DestroyImmediate(go); }
+        }
+
+        private static object Call(TournamentManager manager, string method, params object[] args) =>
+            typeof(TournamentManager)
+                .GetMethod(method, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(manager, args);
+
+        [Test]
+        public void RoundBegin_IsInvoked_WhenTheCountdownStarts() {
+            var go = new GameObject("manager");
+            try {
+                var manager = go.AddComponent<TournamentManager>();
+                int begins = 0, fights = 0;
+                manager.OnRoundBegin.AddListener(() => begins++);
+                manager.OnFightStarted.AddListener(() => fights++);
+
+                Call(manager, "BeginRound");
+
+                Assert.AreEqual(1, begins);
+                Assert.AreEqual(0, fights, "the robots are still frozen during the countdown");
+                Assert.AreEqual(MatchPhase.Countdown, manager.Phase);
+            } finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void Break_IsInvoked_OnlyWhenTheSeparatorIsReallyUsed() {
+            var go = new GameObject("manager");
+            try {
+                var manager = go.AddComponent<TournamentManager>();
+                manager.SeparatorCooldown = 1f;
+                int breaks = 0;
+                manager.OnBreak.AddListener(() => breaks++);
+
+                Assert.IsTrue((bool)Call(manager, "TryUseSeparator", 10f));
+                Assert.AreEqual(1, breaks);
+                Assert.IsFalse((bool)Call(manager, "TryUseSeparator", 10.5f), "still cooling down");
+                Assert.AreEqual(1, breaks);
+                Assert.IsTrue((bool)Call(manager, "TryUseSeparator", 11.5f));
+                Assert.AreEqual(2, breaks);
+            } finally { Object.DestroyImmediate(go); }
+        }
     }
 }

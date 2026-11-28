@@ -203,6 +203,38 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
 > }
 > ```
 
+> **Match events.** `TournamentManager` in the tournament scene has three events (UnityEvent). Your own script subscribes to them and starts effects, visuals or music exactly at that moment:
+>
+> | Event | When it is invoked |
+> |---|---|
+> | `OnRoundBegin` | the referee starts the round with the Space bar: the round's name is announced and the 3-2-1 countdown begins. The robots still stand. |
+> | `OnFightStarted` | after the countdown the robots are released (the "FIGHT!!" text). |
+> | `OnBreak` | the referee separates the robots (W ×2, "Lack of Action, Fight!"). |
+>
+> The events are invoked in every round. The training and validation scenes have no `TournamentManager`, so the script must also work without it.
+>
+> ```csharp
+> using Turnaj;
+> using UnityEngine;
+>
+> public class FightIntro : MonoBehaviour {
+>     private TournamentManager manager;
+>
+>     private void OnEnable() {
+>         manager = FindAnyObjectByType<TournamentManager>();   // null outside the tournament scene
+>         if (manager != null) manager.OnFightStarted.AddListener(StartShow);
+>     }
+>
+>     private void OnDisable() {
+>         if (manager != null) manager.OnFightStarted.RemoveListener(StartShow);
+>     }
+>
+>     private void StartShow() {
+>         // start the music, effects, animation... here
+>     }
+> }
+> ```
+
 The exact arena rules: [6.3 Arena](#63-arena).
 
 ### 2.3 Team asset
@@ -729,10 +761,10 @@ After the presentations check the teams one by one in the validation scene ([cha
 
 ### 7.5 How a match runs in the scene
 1. **Waiting screen** (after Play and between rounds): "Team A vs Team B", the round's name and a slowly circling camera. The robots stand frozen.
-2. **Space bar:** "Round 1" (or "Round 2", "Final round") is announced, the 3-2-1 countdown runs, then "FIGHT!!" and the robots are released.
+2. **Space bar:** "Round 1" (or "Round 2", "Final round") is announced, the 3-2-1 countdown runs, then "FIGHT!!" and the robots are released. Pressing the Space bar invokes the `OnRoundBegin` event and releasing the robots invokes `OnFightStarted`; team scripts can subscribe to the `TournamentManager` events ([2.2](#22-home-arena)).
 3. **During a round** the screen shows the HP panels of both teams, the round score and a timer that turns red below 10 s.
 4. **Return after a fall or flip:** the robot returns to its marker. If the opponent is closer than 0.5 m to it, the point mirrored through the arena's centre is used.
-5. **Separator (W ×2):** each robot gets a one-off push away from the opponent with a slight lift. It causes no damage by itself, but a fall that it causes is penalised as usual. It has a 1 s cooldown. The voice "Lack of Action, Fight!" plays and the same text is on the screen while the voice speaks (about 3 s).
+5. **Separator (W ×2):** each robot gets a one-off push away from the opponent with a slight lift. It causes no damage by itself, but a fall that it causes is penalised as usual. It has a 1 s cooldown. The voice "Lack of Action, Fight!" plays and the same text is on the screen while the voice speaks (about 3 s). The `OnBreak` event is invoked.
 6. **End of a round:** a short message about the winner and a return to the waiting screen with the next round's name. "Flawless victory" is announced when the round's winner has more than 51 % HP on the indicator.
 7. **Arena change:** objects that the arena created outside itself are destroyed by the scene when the round changes, and a warning is written to the Console.
 8. **End of the match:** the winner's screen with the score and the league points. The Inspector has the same summary and a row for every round; the **Copy result to clipboard** button copies it for entry on the web.

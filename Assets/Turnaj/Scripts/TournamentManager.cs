@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using Unity.MLAgents.Policies;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 namespace Turnaj {
@@ -88,6 +89,14 @@ namespace Turnaj {
         public AudioClip CountdownTickClip;
         [Tooltip("Optional sound on FIGHT!!")]
         public AudioClip FightClip;
+
+        [Header("Events")]
+        [Tooltip("Invoked in every round when the referee starts it with the Space bar: the round is announced and the 3-2-1 countdown begins. The robots are still frozen.")]
+        public UnityEvent OnRoundBegin = new UnityEvent();
+        [Tooltip("Invoked when the referee separates the robots (W twice, \"Lack of Action, Fight!\"). Not invoked while the separator is cooling down.")]
+        public UnityEvent OnBreak = new UnityEvent();
+        [Tooltip("Invoked in every round at the moment the robots are released (after 3-2-1, on FIGHT!!). Team scripts subscribe to it to start their effects, visuals or music with the fight.")]
+        public UnityEvent OnFightStarted = new UnityEvent();
 
         // ---- state (read by the custom Inspector / Scene overlay) ----
         public MatchPhase Phase { get; private set; } = MatchPhase.Invalid;
@@ -243,8 +252,13 @@ namespace Turnaj {
             TimeLeft = RoundDuration;
         }
 
-        private IEnumerator Countdown() {
+        /// <summary>Space bar: the round is announced and the countdown starts. The scripts listening to OnRoundBegin are told.</summary>
+        private void BeginRound() {
             Phase = MatchPhase.Countdown;
+            OnRoundBegin.Invoke();
+        }
+
+        private IEnumerator Countdown() {
             var roundClip = RoundIndex == 0 ? Round1Clip : RoundIndex == 1 ? Round2Clip : FinalRoundClip;
             float cue = RoundIndex == 0 ? FightCueSeconds.x : RoundIndex == 1 ? FightCueSeconds.y : FightCueSeconds.z;
             PlayPart(roundClip, 0f, cue);   // "Round X"
@@ -261,11 +275,17 @@ namespace Turnaj {
             Hud.ShowCenter("FIGHT!!", Hud.DangerColor, 1.2f);
             if (FightClip != null) Play(FightClip);
             else PlayPart(roundClip, cue, -1f); // "Fight!" from the round clip
+            ReleaseRobots();
+            countdown = null;
+        }
+
+        /// <summary>The fight starts: the robots are unfrozen and the scripts listening to OnFightStarted are told.</summary>
+        private void ReleaseRobots() {
             TimeLeft = RoundDuration;
             SetFrozen(robotA, false);
             SetFrozen(robotB, false);
             Phase = MatchPhase.Fight;
-            countdown = null;
+            OnFightStarted.Invoke();
         }
 
         /// <summary>Real-time wait that stops while paused.</summary>
@@ -414,7 +434,10 @@ namespace Turnaj {
             if (kb == null || Phase == MatchPhase.Invalid) return;
             float now = Time.unscaledTime;
 
-            if (kb.spaceKey.wasPressedThisFrame && Phase == MatchPhase.Waiting) countdown = StartCoroutine(Countdown());
+            if (kb.spaceKey.wasPressedThisFrame && Phase == MatchPhase.Waiting) {
+                BeginRound();
+                countdown = StartCoroutine(Countdown());
+            }
 
             if (kb.tKey.wasPressedThisFrame && (Fighting || Phase == MatchPhase.Countdown)) SetPaused(!Paused);
 
@@ -449,11 +472,10 @@ namespace Turnaj {
         }
 
         private void Separate() {
-            if (Time.unscaledTime - lastSeparator < SeparatorCooldown) {
+            if (!TryUseSeparator(Time.unscaledTime)) {
                 SetHint("Separator cooling down");
                 return;
             }
-            lastSeparator = Time.unscaledTime;
             var dir = robotB.transform.position - robotA.transform.position;
             dir.y = 0f;
             dir = dir.sqrMagnitude < 1e-4f ? Vector3.forward : dir.normalized;
@@ -462,6 +484,14 @@ namespace Turnaj {
             Hud.Flash(MatchRules.SeparatorText, MatchRules.SeparatorTextSeconds(LackOfActionClip != null ? LackOfActionClip.length : 0f));
             Play(LackOfActionClip);
             SetHint("Separator used");
+        }
+
+        /// <summary>False while the separator is cooling down. Otherwise starts the cooldown and tells the scripts listening to OnBreak.</summary>
+        private bool TryUseSeparator(float now) {
+            if (now - lastSeparator < SeparatorCooldown) return false;
+            lastSeparator = now;
+            OnBreak.Invoke();
+            return true;
         }
 
         private void Push(RobotAgent robot, Vector3 dir) {
