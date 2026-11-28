@@ -60,6 +60,8 @@ namespace AIJam.Validation {
         [Header("Attachment (penetration in metres)")]
         public float MinAttachmentPenetration = 0.0001f;
         public float MaxWheelBodyPenetration = 0.02f;
+        [Tooltip("A bumper or the arm may reach into the battery at most this deep, in metres (measuring noise only).")]
+        public float MaxBatteryOverlap = 0.001f;
 
         [Header("Vision")]
         public VisionPalette Palette;

@@ -480,6 +480,63 @@ namespace AIJam.Validation.Tests {
         }
 
         [Test]
+        public void Validator_RearMarkerOnTopOfTheBody_Fails() {
+            // properly attached, but not at the back: the cylinder stands on the roof with the hit point above it
+            AssertFails(Robot(r => {
+                var marker = Find(r, "ButtMarker");
+                marker.rotation = Quaternion.Euler(90f, 0f, 0f) * marker.rotation;
+                marker.position += new Vector3(0f, 0.2f, 0.05f) - Find(r, "MarkerHitPoint").position;
+            }), "Attachment", "rear");
+        }
+
+        [Test]
+        public void Validator_RearMarkerMovedSidewaysAlongTheRear_Passes() {
+            var f = Robot(r => Find(r, "ButtMarker").position += Vector3.right * 0.08f);
+            Assert.IsFalse(f.HasErrors(), string.Join("\n", f));
+        }
+
+        // ---- bumpers: the side facing the body may not lie past the edge of the body's bounding box
+        [Test]
+        public void Validator_BumperPastTheFrontEdgeOfTheBody_Fails() {
+            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition += new Vector3(0f, 0f, 0.15f)), "Attachment", "edge");
+        }
+
+        [Test]
+        public void Validator_BumperPastTheSideEdgeOfTheBody_Fails() {
+            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition += new Vector3(0.4f, 0f, 0f)), "Attachment", "edge");
+        }
+
+        [Test]
+        public void Validator_BumperAtItsPrefabPlace_IsWithinTheBodyEdge() {
+            Assert.IsFalse(Robot().Any(x => x.Message.Contains("edge")));
+        }
+
+        // ---- battery: no bumper and no arm may overlap it
+        private static void MoveOnto(GameObject r, string part, string collider, string target) {
+            Physics.SyncTransforms();
+            Find(r, part).position += Find(r, target).GetComponent<Collider>().bounds.center - Find(r, collider).GetComponent<Collider>().bounds.center;
+        }
+
+        [Test]
+        public void Validator_BumperOverTheBattery_Fails() {
+            AssertFails(Robot(r => MoveOnto(r, "Bumper_Shape1", "bumper_shape", "battery_shape")), "Attachment", "battery");
+        }
+
+        [Test]
+        public void Validator_ArmOverTheBattery_Fails() {
+            AssertFails(Robot(r => MoveOnto(r, "Arm_Shape2", "arm_armbase_shape", "battery_shape")), "Attachment", "battery");
+        }
+
+        [Test]
+        public void Parts_NoBumperOrArmCoversTheBatteryAtItsPrefabPlace() {
+            foreach (var body in Group("Body").Parts)
+                foreach (var part in Group("Bumpers").Parts.Concat(Group("Arm").Parts)) {
+                    float overlap = PartCatalog.DefaultOverlap(body.Prefab, part.Prefab, c => c.enabled && !c.isTrigger && c.name != "body_shape");
+                    Assert.LessOrEqual(overlap, rules.MaxBatteryOverlap, $"{part.Prefab.name} covers the battery of {body.Prefab.name}");
+                }
+        }
+
+        [Test]
         public void Validator_BatteryResized_Fails() {
             AssertFails(Robot(r => Find(r, "battery_shape").localScale *= 1.05f), "Size", "battery_shape");
         }

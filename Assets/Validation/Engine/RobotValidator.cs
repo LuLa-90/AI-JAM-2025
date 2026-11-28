@@ -312,10 +312,28 @@ namespace AIJam.Validation {
             var bodyCols = PartCatalog.OwnColliders(body.Root).Where(Solid).ToList();
             var bumpers = parts.Where(p => p.Root.GetComponent<BumperComponent>() != null && p.Print != null).ToList();
             CheckCameraMount(c, bodyCols, bumpers.SelectMany(b => PartCatalog.OwnColliders(b.Root).Where(Solid)).ToList());
-            CheckRearMarker(c, bodyCols);
+            // "The body" for the edge rules is the body shape alone, without the battery standing on it.
+            var shell = bodyCols.Where(x => PartCatalog.ZoneKeyword(x.name) == "body").ToList();
+            var battery = bodyCols.Where(x => PartCatalog.ZoneKeyword(x.name) == "battery").ToList();
+            Bounds? bodyBox = shell.Count > 0 ? BoxIn(c.Root, shell) : (Bounds?)null;
+            CheckRearMarker(c, bodyCols, bodyBox);
 
             foreach (var p in parts.Where(p => p.Group != "" && p != body)) {
                 var own = PartCatalog.OwnColliders(p.Root).Where(Solid).ToList();
+                bool isBumper = p.Root.GetComponent<BumperComponent>() != null;
+                if (isBumper || p.Root.GetComponent<ArmComponent>() != null) {
+                    float cover = 0f;
+                    foreach (var a in own) foreach (var b in battery) cover = Mathf.Max(cover, Penetration(a, b));
+                    if (cover > c.Rules.MaxBatteryOverlap)
+                        c.Err("Attachment", $"'{p.Root.name}' overlaps the battery by {cover * 100f:0.#} cm; bumpers and the arm must leave the battery free.", p.Root);
+                }
+                if (isBumper && bodyBox.HasValue && own.Count > 0) {
+                    var box = BoxIn(c.Root, own);
+                    var gap = Vector3.Max(box.min - bodyBox.Value.max, bodyBox.Value.min - box.max); // > 0: the bumper's near side lies past that edge
+                    float worst = Mathf.Max(gap.x, Mathf.Max(gap.y, gap.z));
+                    if (worst > 0f)
+                        c.Err("Attachment", $"'{p.Root.name}' lies past the edge of the body: the side facing the body is {worst * 100f:0.#} cm outside the body's bounding box. Move it back onto the body.", p.Root);
+                }
                 if (p.Root.GetComponent<ArmComponent>() != null) {
                     var weapon = own.Where(x => PartCatalog.ZoneKeyword(x.name) == "weapon").ToList();
                     own = own.Where(x => PartCatalog.ZoneKeyword(x.name) == "armbase").ToList();
@@ -358,7 +376,7 @@ namespace AIJam.Validation {
         }
 
         /// <summary>Rear marker: its cylinder joins the body and the hit point; the hit point touches nothing else.</summary>
-        private static void CheckRearMarker(Ctx c, List<Collider> bodyCols) {
+        private static void CheckRearMarker(Ctx c, List<Collider> bodyCols, Bounds? bodyBox) {
             var marker = c.Root.Find("ButtMarker");
             if (marker == null) return; // reported by the collider check
             var cols = marker.GetComponentsInChildren<Collider>(true).Where(Solid).ToList();
@@ -370,6 +388,9 @@ namespace AIJam.Validation {
                 c.Err("Attachment", "ButtMarker: its 'Cylinder' doesn't touch the body.", stem.transform);
             if (Penetration(stem, hit) < min)
                 c.Err("Attachment", "ButtMarker: its 'Cylinder' doesn't touch 'MarkerHitPoint'.", stem.transform);
+            // The rear of the robot is its -Z side: the hit point has to stick out behind the body's rear edge.
+            if (bodyBox.HasValue && BoxIn(c.Root, new[] { hit }).center.z > bodyBox.Value.min.z)
+                c.Err("Attachment", "ButtMarker is not on the rear of the robot: 'MarkerHitPoint' must lie behind the rear edge of the body (the body's lowest Z).", hit.transform);
             foreach (var other in c.Root.GetComponentsInChildren<Collider>(true)) {
                 if (other == hit || other == stem || other is WheelCollider || !Solid(other)) continue;
                 if (Penetration(hit, other) > 0f)
@@ -378,6 +399,23 @@ namespace AIJam.Validation {
         }
 
         private static bool Solid(Collider col) => col.enabled && !col.isTrigger;
+
+        /// <summary>Bounding box of the colliders along the robot's own axes (X right, Y up, Z forward).</summary>
+        private static Bounds BoxIn(Transform root, IEnumerable<Collider> cols) {
+            var points = new List<Vector3>();
+            foreach (var col in cols) {
+                if (col is MeshCollider mc && mc.sharedMesh != null) {
+                    points.AddRange(mc.sharedMesh.vertices.Select(v => root.InverseTransformPoint(mc.transform.TransformPoint(v))));
+                } else {
+                    var b = col.bounds;
+                    for (int i = 0; i < 8; i++)
+                        points.Add(root.InverseTransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f))));
+                }
+            }
+            var box = new Bounds(points[0], Vector3.zero);
+            foreach (var pt in points) box.Encapsulate(pt);
+            return box;
+        }
 
         private static float Penetration(Collider a, Collider b) {
             return Physics.ComputePenetration(a, a.transform.position, a.transform.rotation, b, b.transform.position, b.transform.rotation, out _, out float d) ? d : 0f;
