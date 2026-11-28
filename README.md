@@ -389,13 +389,18 @@ powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
 
 Funguje to iba vtedy, keď má žiak rovnaké pozorovania a akcie ako učiteľ a Behavior Name `RobotAgent`. Santabumpers má Space Size 7, takže tohtoročnému robotovi (Space Size 10) učiteľom byť nemôže. Ako učiteľa použite model natrénovaný tento rok: zmeňte cestu `teacher_path` v `initialize_student.py`. Prenáša sa iba rozhodovacia sieť; varovania trénera „Failed to load for module Optimizer“ sú preto v poriadku.
 
-**Roboty z minulého ročníka** sú v `Assets/DatabaseOfRobots`, každý tím vo vlastnom priečinku s prefabom robota a jeho modelom `.onnx`. Môžete ich použiť ako súperov pri tréningu: priraďte prefab do **Robot Prefab B** a nastavte mu **Inference Only** (pozri poznámku v [3.1](#31-príprava-trénovacej-scény)). Ich modely vznikli pred úpravou poškodenia, preto nemusia bojovať tak dobre ako vlani. Prefaby v koreni priečinkov tímov (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) sa v TrainingScene načítajú a bojujú bez chýb. Majú Space Size 7, takže validáciou neprejdú; ako súperom pri tréningu to nevadí.
+**Roboty z minulého ročníka** sú v `Assets/DatabaseOfRobots`, každý tím vo vlastnom priečinku s prefabom robota a jeho modelom `.onnx`. Môžete ich použiť ako súperov pri tréningu: priraďte prefab do **Robot Prefab B**.
+
+> **Pri robotoch z minulého ročníka musíte prepnúť Behavior Type.** Otvorte prefab robota a v komponente **Behavior Parameters** nastavte **Behavior Type = Inference Only**. Inak ho trainer začne trénovať namiesto toho, aby robot jazdil podľa svojho modelu (pozri poznámku v [3.1](#31-príprava-trénovacej-scény)).
+ Ich modely vznikli pred úpravou poškodenia, preto nemusia bojovať tak dobre ako vlani. Prefaby v koreni priečinkov tímov (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) sa v TrainingScene načítajú a bojujú bez chýb. Majú Space Size 7, takže validáciou neprejdú; ako súperom pri tréningu to nevadí.
 
 ---
 
 ## 4. Validácia
 
 Validačná scéna kontroluje robota a arénu podľa [pravidiel](#6-pravidlá). Používajte ju priebežne už počas stavby, nie až na konci.
+
+> **Validačná scéna je iba hrubá číselná kontrola.** Meria veľkosti, polohy, dotyky a nastavenia, ale nevie posúdiť všetko. Finálnu validáciu robí organizačný tím ([4.3](#43-finálna-validácia)): prejsť validačnou scénou je nutné, ale samo osebe to ešte neznamená, že robot a aréna sú schválené.
 
 ### 4.1 Kontrola pravidiel (Run validation)
 
@@ -446,7 +451,9 @@ Náhľad kamery ukazuje, čo váš robot vidí.
 
 ### 4.3 Finálna validácia
 
-Organizátori po prezentáciách spúšťajú rovnaké kontroly pre každý tím. **Robot s chybami nemôže bojovať.** Varovania robota neblokujú, ale posúdi ich človek.
+Finálnu validáciu robí organizačný tím. Po prezentáciách spustí rovnaké kontroly pre každý tím a robota aj arénu si navyše pozrie sám, pretože validačná scéna je iba hrubá číselná kontrola. **Robot s chybami nemôže bojovať.** Varovania robota neblokujú, ale posúdi ich organizačný tím.
+
+**Pasce a bonusy validuje organizačný tím.** Validačná scéna ich iba vypíše a zmeria (udalosť 3 v testovacom zápase); o tom, či sú v súlade s pravidlami ([6.3](#63-aréna)), rozhoduje organizačný tím.
 
 ---
 
@@ -592,7 +599,7 @@ Vlastné skripty na robote sú povolené, ale validácia ich vypíše ako varova
 2. **Rovnaké pevné collidery ako neutrálna aréna** (`Assets/Turnaj/Prefabs/NeutralArena`). Každý collider, ktorý nie je trigger, musí zodpovedať neutrálnej aréne: rovnaký mesh, pozícia, rotácia a mierka. Podlaha a stena sú teda rovnaké pre všetkých. Nič nesmie chýbať ani pribudnúť.
 3. **Žiadne pevné prekážky.** Každý iný collider musí byť **trigger**.
 4. **Štartovacie značky.** Aréna má presne jednu značku `SpawnPoint` **Home** a jednu **Guest**. Sú pri podlahe a **súmerné podľa stredu**: pozícia Guest = −pozícia Home (v osiach x a z) a sú otočené o 180° voči sebe.
-5. **Pasce a bonusy** sú skripty tímu na trigger collideroch. Validácia nevie posúdiť, čo vlastný kód robí, preto **vypíše každý vlastný skript** v aréne a posúdi ho človek.
+5. **Pasce a bonusy** sú skripty tímu na trigger collideroch. Validácia nevie posúdiť, čo vlastný kód robí, preto **vypíše každý vlastný skript** v aréne. Pasce a bonusy validuje organizačný tím.
 6. **Pohľad agenta v aréne:**
    - červená alebo zelená farba smie byť iba na objekte, ktorý má trigger collider alebo je v ňom. Falošné pasce a bonusy sú chyba;
    - biela a modrá sú v aréne zakázané (falošní roboti a batérie);

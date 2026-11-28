@@ -389,13 +389,18 @@ powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
 
 It works only when the student has the same observations and actions as the teacher and the Behavior Name `RobotAgent`. Santabumpers has Space Size 7, so it cannot be the teacher of this year's robot (Space Size 10). Use a model trained this year as the teacher: change the `teacher_path` path in `initialize_student.py`. Only the decision network is transferred; the trainer's warnings "Failed to load for module Optimizer" are therefore fine.
 
-**Last year's robots** are in `Assets/DatabaseOfRobots`, each team in its own folder with the robot's prefab and its `.onnx` model. You can use them as opponents in training: assign the prefab to **Robot Prefab B** and set it to **Inference Only** (see the note in [3.1](#31-preparing-the-training-scene)). Their models were made before the damage was adjusted, so they may not fight as well as last year. The prefabs in the root of the team folders (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) load and fight in TrainingScene without errors. They have Space Size 7, so they do not pass validation; for a training opponent that does not matter.
+**Last year's robots** are in `Assets/DatabaseOfRobots`, each team in its own folder with the robot's prefab and its `.onnx` model. You can use them as opponents in training: assign the prefab to **Robot Prefab B**.
+
+> **With last year's robots you must switch the Behavior Type.** Open the robot's prefab and in the **Behavior Parameters** component set **Behavior Type = Inference Only**. Otherwise the trainer starts training it instead of the robot driving by its own model (see the note in [3.1](#31-preparing-the-training-scene)).
+ Their models were made before the damage was adjusted, so they may not fight as well as last year. The prefabs in the root of the team folders (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) load and fight in TrainingScene without errors. They have Space Size 7, so they do not pass validation; for a training opponent that does not matter.
 
 ---
 
 ## 4. Validation
 
 The validation scene checks the robot and the arena against the [rules](#6-rules). Use it regularly while you build, not only at the end.
+
+> **The validation scene is only a rough numerical check.** It measures sizes, positions, contacts and settings, but it cannot judge everything. The final validation is done by the organising team ([4.3](#43-final-validation)): passing the validation scene is required, but on its own it does not yet mean that the robot and the arena are approved.
 
 ### 4.1 Rule check (Run validation)
 
@@ -446,7 +451,9 @@ The camera preview shows what your robot sees.
 
 ### 4.3 Final validation
 
-After the presentations the organisers run the same checks for every team. **A robot with errors cannot fight.** Warnings do not block the robot, but a person judges them.
+The final validation is done by the organising team. After the presentations it runs the same checks for every team and also looks at the robot and the arena itself, because the validation scene is only a rough numerical check. **A robot with errors cannot fight.** Warnings do not block the robot, but the organising team judges them.
+
+**Traps and bonuses are validated by the organising team.** The validation scene only lists and measures them (event 3 of the test match); whether they follow the rules ([6.3](#63-arena)) is decided by the organising team.
 
 ---
 
@@ -592,7 +599,7 @@ Custom scripts on the robot are allowed, but validation lists them as warnings a
 2. **The same solid colliders as the neutral arena** (`Assets/Turnaj/Prefabs/NeutralArena`). Every collider that is not a trigger must match the neutral arena: the same mesh, position, rotation and scale. So the floor and the wall are the same for everyone. Nothing may be missing or added.
 3. **No solid obstacles.** Every other collider must be a **trigger**.
 4. **Start markers.** The arena has exactly one `SpawnPoint` marker **Home** and one **Guest**. They are at the floor and **symmetric about the centre**: Guest position = −Home position (on the x and z axes), and they are turned 180° relative to each other.
-5. **Traps and bonuses** are the team's scripts on trigger colliders. Validation cannot judge what custom code does, so it **lists every custom script** in the arena and a person judges it.
+5. **Traps and bonuses** are the team's scripts on trigger colliders. Validation cannot judge what custom code does, so it **lists every custom script** in the arena. Traps and bonuses are validated by the organising team.
 6. **Agent view in the arena:**
    - red or green may only be on an object that has a trigger collider or is inside one. Fake traps and bonuses are an error;
    - white and blue are forbidden in the arena (fake robots and batteries);
