@@ -584,6 +584,17 @@ namespace AIJam.Validation.Tests {
         }
 
         [Test]
+        public void Validator_WheelsShiftedFourCentimetresSideways_HasNoPositionError() {
+            var f = Robot(r => Find(r, "wheels_shape").position += Vector3.left * 0.04f);
+            Assert.IsFalse(Has(f, "Position"), string.Join("|", f));
+        }
+
+        [Test]
+        public void Validator_WheelsShiftedSixCentimetresSideways_Fails() {
+            AssertFails(Robot(r => Find(r, "wheels_shape").position += Vector3.left * 0.06f), "Position", "wheels_shape");
+        }
+
+        [Test]
         public void Validator_WheelsMoved_Fails() {
             AssertFails(Robot(r => Find(r, "wheels_shape").localPosition += new Vector3(0f, 0f, 0.01f)), "Position", "wheels_shape");
         }

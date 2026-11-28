@@ -150,7 +150,7 @@ Postup:
 3. **Pridajte diely** z `Assets/Prefabs/Base Shapes`: jedno telo, jedno rameno, dve sady kolies a najviac tri nárazníky ([pravidlo 6.2.2](#622-diely)). Každý diel má povolenú inú zmenu veľkosti a iný posun; tabuľka je v pravidle 6.2.2, bod 4.
    - Telo dajte priamo pod koreň. Rameno a nárazníky presuňte pod telo.
    - **Sady kolies nepatria pod telo.** Jednu sadu (`Wheels_Shape…`) vložte do objektu `Wheels Left` a druhú do `Wheels Right`. Tieto objekty sú v šablóne pod koreňom a obsahujú wheel collidery a skript kolies. Sadu kolies nechajte na pozícii (0, 0, 0); tam sa dotýka každého z troch tiel.
-   - Telo zostáva na mieste, kolesá môžete iba otáčať. Nárazníky a rameno môžete posúvať, otáčať a zrkadliť ľubovoľne. Diely sa musia dotýkať tela, ale nesmú sa do seba schovávať.
+   - Telo zostáva na mieste, kolesá môžete otáčať a posunúť najviac o 5 cm do strany. Nárazníky a rameno môžete posúvať, otáčať a zrkadliť ľubovoľne. Diely sa musia dotýkať tela, ale nesmú sa do seba schovávať.
    - Kameru (`RobotCameraSensor`) posaďte na telo alebo na nárazník. Zadný cieľ (`ButtMarker`) patrí na zadnú stranu robota: jeho valček trčí z tela dozadu a guľka `MarkerHitPoint` na jeho konci sa ničoho iného nedotýka (pravidlo 6.2.2, bod 3).
    - Batériu nechajte voľnú: žiadny iný diel ju nesmie prekrývať.
    - Nárazník nedávajte na zadnú stranu tela a nezasúvajte ho do kolies hlbšie než 5 cm.
@@ -526,13 +526,13 @@ Pravidlá kontrolujú **collidery**, nie vzhľad. Efektný model môže byť ľu
    | Obmedzenie | Telo (`body_shape`) | Batéria (`battery_shape`) | Kolesá (`wheels_shape`) | Nárazník (`bumper_shape`) | Rameno a zbraň (`arm_armbase_shape`, `arm_weapon_shape`) | Zadný cieľ (`ButtMarker`) |
    |---|---|---|---|---|---|---|
    | **Zmena veľkosti** | ±25 % | žiadna | ±25 % | ±25 % | os Y (dĺžka) ±50 %, osi X a Z ±25 % | žiadna |
-   | **Posun** | žiadny (v strede) | ±5 cm v každej osi od pôvodného miesta | žiadny | voľný, ale nie na zadnú stranu tela | voľný | voľný |
+   | **Posun** | žiadny (v strede) | ±5 cm v každej osi od pôvodného miesta | ±5 cm do strany (os X), inak žiadny | voľný, ale nie na zadnú stranu tela | voľný | voľný |
    | **Otočenie** | žiadne | žiadne | ľubovoľné | ľubovoľné | ľubovoľné | ľubovoľné |
    | **Dotyk** (musí sa dotýkať) | – | tela | tela | tela | rameno tela, zbraň ramena | `Cylinder` tela aj guľky `MarkerHitPoint`; guľka leží za zadnou hranou tela |
    | **Prekrytie** | – | nesmie ju prekrývať žiadny iný diel | do tela najviac o 2 cm hlbšie než v prefabe | do kolies najviac 5 cm; do tela a iných nárazníkov bez limitu; batériu nesmie prekrývať | nesmie prekrývať batériu | `MarkerHitPoint` sa nesmie dotýkať ničoho okrem svojho valčeka |
 
    - **Nárazník** umiestnite, otočte a zrkadlite ľubovoľne, musí sa však dotýkať tela (bod 3).
-   - **Kolesá** zostávajú na mieste, kam ich dáva prefab, ale môžete ich otočiť.
+   - **Kolesá** môžete posunúť najviac o 5 cm do strany (os X robota) a otočiť. Dopredu, dozadu ani do výšky sa neposúvajú. Stále sa musia dotýkať tela a nesmú doň zasahovať o viac než 2 cm hlbšie než v prefabe, takže smerom k telu je posun najviac 2 cm. Wheel collidery v šablóne zostávajú na mieste.
    - **Rameno** umiestnite kamkoľvek, musí sa však dotýkať tela (bod 3). Osi X, Y a Z sú vlastné osi collidera, tak ako ich ukazuje Inspector v poli Scale; Y je dĺžka ramena.
    - **Zrkadlenie** (−1 na osi) je povolené pri všetkých dieloch. Pravá sada kolies je zrkadlená ľavá.
    - Nezáleží na tom, či posuniete celý diel alebo iba collider v ňom: meria sa poloha collidera voči koreňu robota.
@@ -653,7 +653,7 @@ Táto kapitola je pre réžiu, rozhodcu a tých, ktorí spravujú validáciu. T�
 ### 7.1 Nastavenie pravidiel a farieb
 - **Limity** sú v `Assets/Validation/ValidationRules.asset`:
   - skupiny dielov a ich počty (minimum, maximum, maximum na jeden prefab);
-  - pre každú skupinu `Scale Tolerance Percent` (povolená zmena veľkosti collidera), `Scale Tolerance Percent Y` (iný limit pre os Y, pri ramene 50; 0 = rovnaký ako ostatné osi), `Move` (`Free` = voľne, `Fixed` = bez posunu a otočenia, `Fixed Position` = bez posunu, otočenie voľné, `Percent Of Size` = posun o časť vlastnej veľkosti) a `Move Percent Of Size`;
+  - pre každú skupinu `Scale Tolerance Percent` (povolená zmena veľkosti collidera), `Scale Tolerance Percent Y` (iný limit pre os Y, pri ramene 50; 0 = rovnaký ako ostatné osi), `Move` (`Free` = voľne, `Fixed` = bez posunu a otočenia, `Fixed Position` = bez posunu okrem `Side Shift Metres` do strany (kolesá 0,05), otočenie voľné, `Percent Of Size` = posun o časť vlastnej veľkosti) a `Move Percent Of Size`;
   - `Battery Move Metres` (5 cm): povolený posun batérie; jej veľkosť a otočenie sú pevné;
   - `Max Wheel Body Penetration` (2 cm): o koľko smie koleso zasahovať do tela hlbšie, než sa prefaby prekrývajú na svojich pôvodných miestach;
   - `Max Battery Overlap` (1 mm): ako hlboko smie iný diel zasahovať do batérie. Je to iba rezerva na nepresnosť merania;

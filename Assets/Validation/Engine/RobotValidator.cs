@@ -214,10 +214,12 @@ namespace AIJam.Validation {
                     if (turned > FixedAngle)
                         c.Err("Position", $"'{col.name}' is rotated by {turned:0.#}°; {group.Name} must keep the prefab's rotation.", col.transform);
                     break;
-                case ValidationRules.MoveLimit.FixedPosition:
-                    if (Vector3.Distance(pos, fp.LocalPos) > FixedOffset)
-                        c.Err("Position", $"'{col.name}' is moved by {Cm(pos - fp.LocalPos)} from its place in {partName}; {group.Name} must stay where the prefab puts it (rotating is allowed).", col.transform);
+                case ValidationRules.MoveLimit.FixedPosition: {
+                    var d = pos - fp.LocalPos; // in the robot's axes: x is to the side
+                    if (Mathf.Abs(d.x) > group.SideShiftMetres + FixedOffset || new Vector2(d.y, d.z).magnitude > FixedOffset)
+                        c.Err("Position", $"'{col.name}' is moved by {Cm(d)} from its place in {partName}; {group.Name} may only shift ±{group.SideShiftMetres * 100f:0.#} cm to the side (X), rotating is allowed.", col.transform);
                     break;
+                }
                 case ValidationRules.MoveLimit.PercentOfSize: {
                     // the limit follows the part: the shift is measured along the collider's own axes, so a turned part keeps its limits
                     var turn = rot * Quaternion.Inverse(fp.LocalRot);

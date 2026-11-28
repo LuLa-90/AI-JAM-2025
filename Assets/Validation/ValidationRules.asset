@@ -20,6 +20,7 @@ MonoBehaviour:
     ScaleTolerancePercentY: 0
     Move: 1
     MovePercentOfSize: 0
+    SideShiftMetres: 0
     Parts:
     - Prefab: {fileID: 5807489794714987295, guid: 5e113f3325aa9644982407c5bc499c88, type: 3}
       MaxUses: 1
@@ -34,6 +35,7 @@ MonoBehaviour:
     ScaleTolerancePercentY: 50
     Move: 0
     MovePercentOfSize: 0
+    SideShiftMetres: 0
     Parts:
     - Prefab: {fileID: 3893920837816801082, guid: c4ba7d4b0a6888f46b2794a93886592e, type: 3}
       MaxUses: 1
@@ -46,6 +48,7 @@ MonoBehaviour:
     ScaleTolerancePercentY: 0
     Move: 3
     MovePercentOfSize: 0
+    SideShiftMetres: 0.05
     Parts:
     - Prefab: {fileID: 4287508156747798399, guid: 43003ec47f5847540b4943bd78da1073, type: 3}
       MaxUses: 2
@@ -60,6 +63,7 @@ MonoBehaviour:
     ScaleTolerancePercentY: 0
     Move: 0
     MovePercentOfSize: 0
+    SideShiftMetres: 0
     Parts:
     - Prefab: {fileID: 6712562983231509806, guid: 39ea9e5a6abd277468fec1d2fc930a69, type: 3}
       MaxUses: 3
@@ -75,6 +79,8 @@ MonoBehaviour:
   PhysicsTolerance: 0.0001
   MinAttachmentPenetration: 0.0001
   MaxWheelBodyPenetration: 0.02
+  MaxBatteryOverlap: 0.001
+  MaxBumperWheelOverlap: 0.05
   Palette: {fileID: 11400000, guid: f496d9e9f65a2c04ea98730c24377a81, type: 2}
   ReferenceArena: {fileID: 680453617655590830, guid: 6560c5679fcc66743b63061c3ed4b8f7, type: 3}
   ArenaPositionTolerance: 0.005

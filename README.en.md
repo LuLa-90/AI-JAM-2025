@@ -150,7 +150,7 @@ Procedure:
 3. **Add parts** from `Assets/Prefabs/Base Shapes`: one body, one arm, two wheel sets and at most three bumpers ([rule 6.2.2](#622-parts)). Each part has its own allowed resize and its own allowed shift; the table is in rule 6.2.2, point 4.
    - Put the body directly under the root. Move the arm and the bumpers under the body.
    - **Wheel sets do not go under the body.** Put one set (`Wheels_Shape…`) into the `Wheels Left` object and the other into `Wheels Right`. In the template these objects are under the root and hold the wheel colliders and the wheel script. Leave the wheel set at position (0, 0, 0); there it touches each of the three bodies.
-   - The body stays in place; the wheels can only be rotated. Bumpers and the arm can be moved, rotated and mirrored freely. Parts must touch the body, but must not hide inside each other.
+   - The body stays in place; the wheels can be rotated and shifted at most 5 cm to the side. Bumpers and the arm can be moved, rotated and mirrored freely. Parts must touch the body, but must not hide inside each other.
    - Mount the camera (`RobotCameraSensor`) on the body or on a bumper. The rear target (`ButtMarker`) belongs on the back of the robot: its cylinder sticks out of the body to the rear and the `MarkerHitPoint` ball at its end touches nothing else (rule 6.2.2, point 3).
    - Keep the battery free: no other part may overlap it.
    - Do not put a bumper on the back of the body, and do not push it more than 5 cm into the wheels.
@@ -526,13 +526,13 @@ The rules check the **colliders**, not the looks. The fancy model can be anythin
    | Restriction | Body (`body_shape`) | Battery (`battery_shape`) | Wheels (`wheels_shape`) | Bumper (`bumper_shape`) | Arm and weapon (`arm_armbase_shape`, `arm_weapon_shape`) | Rear target (`ButtMarker`) |
    |---|---|---|---|---|---|---|
    | **Resize** | ±25 % | none | ±25 % | ±25 % | Y axis (length) ±50 %, X and Z axes ±25 % | none |
-   | **Shift** | none (centred) | ±5 cm on each axis from its original place | none | free, but not onto the back of the body | free | free |
+   | **Shift** | none (centred) | ±5 cm on each axis from its original place | ±5 cm to the side (X axis), otherwise none | free, but not onto the back of the body | free | free |
    | **Rotation** | none | none | any | any | any | any |
    | **Touch** (must touch) | – | the body | the body | the body | arm the body, weapon the arm | `Cylinder` the body and the `MarkerHitPoint` ball; the ball lies behind the body's rear edge |
    | **Overlap** | – | no other part may overlap it | into the body at most 2 cm deeper than in the prefab | into the wheels at most 5 cm; into the body and other bumpers no limit; must not overlap the battery | must not overlap the battery | `MarkerHitPoint` must touch nothing except its own cylinder |
 
    - Place, turn and mirror a **bumper** freely, but it must touch the body (point 3).
-   - **Wheels** stay at the place the prefab puts them, but you can rotate them.
+   - **Wheels** can be shifted at most 5 cm to the side (the robot's X axis) and rotated. They do not move forward, backward or up. They must still touch the body and must not reach into it more than 2 cm deeper than in the prefab, so towards the body the shift is at most 2 cm. The wheel colliders in the template stay in place.
    - Place the **arm** anywhere, but it must touch the body (point 3). X, Y and Z are the collider's own axes, as the Inspector shows them in the Scale field; Y is the arm's length.
    - **Mirroring** (−1 on an axis) is allowed for all parts. The right wheel set is a mirrored left one.
    - It does not matter whether you move the whole part or only the collider inside it: what is measured is the collider's position relative to the robot's root.
@@ -653,7 +653,7 @@ This chapter is for the director, the referee and those who look after validatio
 ### 7.1 Setting the rules and colours
 - **The limits** are in `Assets/Validation/ValidationRules.asset`:
   - the part groups and their counts (minimum, maximum, maximum per prefab);
-  - for every group `Scale Tolerance Percent` (allowed change of collider size), `Scale Tolerance Percent Y` (a different limit for the Y axis, 50 for the arm; 0 = the same as the other axes), `Move` (`Free` = freely, `Fixed` = no shift and no rotation, `Fixed Position` = no shift, free rotation, `Percent Of Size` = a shift by a share of its own size) and `Move Percent Of Size`;
+  - for every group `Scale Tolerance Percent` (allowed change of collider size), `Scale Tolerance Percent Y` (a different limit for the Y axis, 50 for the arm; 0 = the same as the other axes), `Move` (`Free` = freely, `Fixed` = no shift and no rotation, `Fixed Position` = no shift except `Side Shift Metres` to the side (wheels 0.05), free rotation, `Percent Of Size` = a shift by a share of its own size) and `Move Percent Of Size`;
   - `Battery Move Metres` (5 cm): the allowed shift of the battery; its size and rotation are fixed;
   - `Max Wheel Body Penetration` (2 cm): how much deeper a wheel may reach into the body than the prefabs overlap at their original places;
   - `Max Battery Overlap` (1 mm): how deep another part may reach into the battery. It is only a margin for measuring error;

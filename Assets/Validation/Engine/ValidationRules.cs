@@ -35,6 +35,8 @@ namespace AIJam.Validation {
             public MoveLimit Move = MoveLimit.Free;
             [Tooltip("For Move = Percent Of Size: allowed shift along each collider axis, in percent of the collider's prefab size.")]
             public float MovePercentOfSize = 0f;
+            [Tooltip("For Move = Fixed Position: allowed shift to the side (the robot's X axis), in metres. 0 = no shift at all.")]
+            public float SideShiftMetres = 0f;
             public List<PartEntry> Parts = new List<PartEntry>();
         }
 
