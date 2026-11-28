@@ -151,7 +151,7 @@ Postup:
    - Telo dajte priamo pod koreň. Rameno a nárazníky presuňte pod telo.
    - **Sady kolies nepatria pod telo.** Jednu sadu (`Wheels_Shape…`) vložte do objektu `Wheels Left` a druhú do `Wheels Right`. Tieto objekty sú v šablóne pod koreňom a obsahujú wheel collidery a skript kolies. Sadu kolies nechajte na pozícii (0, 0, 0); tam sa dotýka každého z troch tiel.
    - Telo zostáva na mieste, kolesá môžete otáčať a posunúť najviac o 5 cm do strany. Nárazníky a rameno môžete posúvať, otáčať a zrkadliť ľubovoľne. Diely sa musia dotýkať tela, ale nesmú sa do seba schovávať.
-   - Kameru (`RobotCameraSensor`) posaďte na telo alebo na nárazník. Zadný cieľ (`ButtMarker`) patrí na zadnú stranu robota: jeho valček trčí z tela dozadu a guľka `MarkerHitPoint` na jeho konci sa ničoho iného nedotýka (pravidlo 6.2.2, bod 3).
+   - Kameru (`RobotCameraSensor`) posaďte na telo alebo na nárazník. `ButtMarker` patrí na zadnú stranu robota: jeho valček trčí z tela dozadu a guľka `MarkerHitPoint` na jeho konci sa ničoho iného nedotýka (pravidlo 6.2.2, bod 3). Neotáčajte ho a neposúvajte do strany; posunúť ho môžete hore a dole, dopredu a dozadu iba tak, aby tieto pravidlá stále platili.
    - Batériu nechajte voľnú: žiadny iný diel ju nesmie prekrývať.
    - Nárazník nedávajte na zadnú stranu tela a nezasúvajte ho do kolies hlbšie než 5 cm.
 4. **Pridajte senzory** (`ProximityRays`, `ButtSensorReciever`) podľa svojej stratégie. Kamera vidí steny čierne, takže ak má robot vnímať steny, pridajte `ProximityRays`.
@@ -231,7 +231,7 @@ Príklady sú v `Assets/Turnaj/Teams`.
 | koreň | `Rigidbody` (hmotnosť 10), `RobotMovement`, `RobotAgent`, `BehaviorParameters`, `DecisionRequester`, kamerový senzor, `CollisionForwarder`, tag `Robot` |
 | `Wheels Left`, `Wheels Right` | po 2 wheel collidery (`Wheel Coll Front`, `Wheel Coll Back`). Sem patria sady kolies. `Wheels Right` má mierku X = −1 (zrkadlenie). |
 | `RobotCameraSensor` | kamera agenta: 32 × 32 pixelov, farebná |
-| `ButtMarker` | `MarkerHitPoint` a `Cylinder`: cieľ, ktorý deteguje súperov senzor `ButtSensorReciever`. Súčasť šablóny: veľkosť nemeňte, umiestnite ho na zadnú stranu robota (6.2.2, bod 3). |
+| `ButtMarker` | `MarkerHitPoint` a `Cylinder`: cieľ, ktorý deteguje súperov senzor `ButtSensorReciever`. Súčasť šablóny: veľkosť ani otočenie nemeňte, zostáva na zadnej strane robota (6.2.2, bod 3). |
 | `Bounding Box` | dve vizuálne kocky bez colliderov. Pôvodný limit veľkosti, dnes sa nepoužíva: nahrádzajú ho limity dielov (6.2.2, bod 4). |
 
 ---
@@ -516,18 +516,18 @@ Pravidlá kontrolujú **collidery**, nie vzhľad. Efektný model môže byť ľu
    - kolesá, batéria, nárazníky a rameno sa dotýkajú tela;
    - zbraň sa dotýka ramena;
    - **kamera** (`RobotCameraSensor`) sa svojím modelom dotýka tela alebo nárazníka. Nesmie visieť vo vzduchu ani sedieť na ramene či kolesách;
-   - **nárazník nesmie byť na zadku robota:** žiadny jeho bod nesmie ležať za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra (bounding box) `body_shape`. Zadná strana patrí zadnému cieľu;
-   - **zadný cieľ** (`ButtMarker`): jeho `Cylinder` sa dotýka tela aj guľky `MarkerHitPoint`. `MarkerHitPoint` sa nesmie dotýkať ničoho iného, aby ho súperov senzor mohol vidieť. Oba collidery môžete posúvať, ich veľkosť sa meniť nesmie;
-   - **zadný cieľ je na zadku robota:** stred guľky `MarkerHitPoint` leží za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra `body_shape`. Na boku, na streche ani vpredu byť nesmie;
+   - **nárazník nesmie byť na zadku robota:** žiadny jeho bod nesmie ležať za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra (bounding box) `body_shape`. Zadná strana patrí `ButtMarker`;
+   - **`ButtMarker`:** jeho `Cylinder` sa dotýka tela aj guľky `MarkerHitPoint`. `MarkerHitPoint` sa nesmie dotýkať ničoho iného, aby ho súperov senzor mohol vidieť. Veľkosť ani otočenie sa meniť nesmú;
+   - **`ButtMarker` je na zadku robota:** stred guľky `MarkerHitPoint` leží za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra `body_shape`. Na boku, na streche ani vpredu byť nesmie;
    - **batéria zostáva voľná:** žiadny iný diel (kolesá, nárazník, rameno, zbraň) ju nesmie prekrývať;
    - **diely sa nesmú schovávať do seba.** Prefaby dielov sa na svojich pôvodných miestach mierne prekrývajú (napríklad Wheels_Shape1 a Bumper_Shape1 o 4,5 cm) a toto prekrytie je v poriadku. Počíta sa iba to, čo je navyše: koleso smie do tela zasahovať najviac o **2 cm** viac než pri pôvodnom rozložení. Nárazník smie do sady kolies zasahovať najviac **5 cm**; do tela a do iných nárazníkov smie zasahovať ľubovoľne hlboko.
 4. **Veľkosť a umiestnenie.** Prefaby dielov sú pripravené tak, že na pozícii (0, 0, 0) pod telom sedia na správnom mieste. Od tohto miesta sa meria posun. Každý diel má vlastné limity:
 
-   | Obmedzenie | Telo (`body_shape`) | Batéria (`battery_shape`) | Kolesá (`wheels_shape`) | Nárazník (`bumper_shape`) | Rameno a zbraň (`arm_armbase_shape`, `arm_weapon_shape`) | Zadný cieľ (`ButtMarker`) |
+   | Obmedzenie | Telo (`body_shape`) | Batéria (`battery_shape`) | Kolesá (`wheels_shape`) | Nárazník (`bumper_shape`) | Rameno a zbraň (`arm_armbase_shape`, `arm_weapon_shape`) | `ButtMarker` |
    |---|---|---|---|---|---|---|
    | **Zmena veľkosti** | ±25 % | žiadna | ±25 % | ±25 % | os Y (dĺžka) ±50 %, osi X a Z ±25 % | žiadna |
-   | **Posun** | žiadny (v strede) | ±5 cm v každej osi od pôvodného miesta | ±5 cm do strany (os X), inak žiadny | voľný, ale nie na zadnú stranu tela | voľný | voľný |
-   | **Otočenie** | žiadne | žiadne | ľubovoľné | ľubovoľné | ľubovoľné | ľubovoľné |
+   | **Posun** | žiadny (v strede) | ±5 cm v každej osi od pôvodného miesta | ±5 cm do strany (os X), inak žiadny | voľný, ale nie na zadnú stranu tela | voľný | os Y voľne; os Z iba tak, ako dovolí dotyk a prekrytie; os X žiadny |
+   | **Otočenie** | žiadne | žiadne | ľubovoľné | ľubovoľné | ľubovoľné | žiadne |
    | **Dotyk** (musí sa dotýkať) | – | tela | tela | tela | rameno tela, zbraň ramena | `Cylinder` tela aj guľky `MarkerHitPoint`; guľka leží za zadnou hranou tela |
    | **Prekrytie** | – | nesmie ju prekrývať žiadny iný diel | do tela najviac o 2 cm hlbšie než v prefabe | do kolies najviac 5 cm; do tela a iných nárazníkov bez limitu; batériu nesmie prekrývať | nesmie prekrývať batériu | `MarkerHitPoint` sa nesmie dotýkať ničoho okrem svojho valčeka |
 

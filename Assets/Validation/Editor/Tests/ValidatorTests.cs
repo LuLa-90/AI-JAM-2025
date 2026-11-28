@@ -504,9 +504,19 @@ namespace AIJam.Validation.Tests {
         }
 
         [Test]
-        public void Validator_RearMarkerMovedSidewaysAlongTheRear_Passes() {
-            var f = Robot(r => Find(r, "ButtMarker").position += Vector3.right * 0.08f);
-            Assert.IsFalse(f.HasErrors(), string.Join("\n", f));
+        public void Validator_RearMarkerMovedSideways_Fails() {
+            AssertFails(Robot(r => Find(r, "ButtMarker").position += Vector3.right * 0.08f), "Position", "ButtMarker");
+        }
+
+        [Test]
+        public void Validator_RearMarkerRotated_Fails() {
+            AssertFails(Robot(r => Find(r, "ButtMarker").Rotate(0f, 20f, 0f)), "Position", "rotated");
+        }
+
+        [Test]
+        public void Validator_RearMarkerRaised_HasNoPositionError() {
+            var f = Robot(r => Find(r, "ButtMarker").position += Vector3.up * 0.01f);
+            Assert.IsFalse(Has(f, "Position"), string.Join("|", f));
         }
 
         // ---- bumpers: not at the back of the body

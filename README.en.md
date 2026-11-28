@@ -151,7 +151,7 @@ Procedure:
    - Put the body directly under the root. Move the arm and the bumpers under the body.
    - **Wheel sets do not go under the body.** Put one set (`Wheels_Shape…`) into the `Wheels Left` object and the other into `Wheels Right`. In the template these objects are under the root and hold the wheel colliders and the wheel script. Leave the wheel set at position (0, 0, 0); there it touches each of the three bodies.
    - The body stays in place; the wheels can be rotated and shifted at most 5 cm to the side. Bumpers and the arm can be moved, rotated and mirrored freely. Parts must touch the body, but must not hide inside each other.
-   - Mount the camera (`RobotCameraSensor`) on the body or on a bumper. The rear target (`ButtMarker`) belongs on the back of the robot: its cylinder sticks out of the body to the rear and the `MarkerHitPoint` ball at its end touches nothing else (rule 6.2.2, point 3).
+   - Mount the camera (`RobotCameraSensor`) on the body or on a bumper. `ButtMarker` belongs on the back of the robot: its cylinder sticks out of the body to the rear and the `MarkerHitPoint` ball at its end touches nothing else (rule 6.2.2, point 3). Do not rotate it or shift it to the side; you can shift it up and down, and forward and back only as far as these rules still hold.
    - Keep the battery free: no other part may overlap it.
    - Do not put a bumper on the back of the body, and do not push it more than 5 cm into the wheels.
 4. **Add sensors** (`ProximityRays`, `ButtSensorReciever`) to suit your strategy. The camera sees walls as black, so if the robot should sense walls, add `ProximityRays`.
@@ -231,7 +231,7 @@ What is in which prefab. The damage and resistance values of the zones are in se
 | root | `Rigidbody` (mass 10), `RobotMovement`, `RobotAgent`, `BehaviorParameters`, `DecisionRequester`, camera sensor, `CollisionForwarder`, tag `Robot` |
 | `Wheels Left`, `Wheels Right` | 2 wheel colliders each (`Wheel Coll Front`, `Wheel Coll Back`). The wheel sets go here. `Wheels Right` has scale X = −1 (mirrored). |
 | `RobotCameraSensor` | the agent's camera: 32 × 32 pixels, colour |
-| `ButtMarker` | `MarkerHitPoint` and `Cylinder`: the target that the opponent's `ButtSensorReciever` sensor detects. Part of the template: do not resize it, and place it on the rear of the robot (6.2.2, point 3). |
+| `ButtMarker` | `MarkerHitPoint` and `Cylinder`: the target that the opponent's `ButtSensorReciever` sensor detects. Part of the template: do not resize or rotate it; it stays on the rear of the robot (6.2.2, point 3). |
 | `Bounding Box` | two visual boxes without colliders. The original size limit, no longer used: the part limits replace it (6.2.2, point 4). |
 
 ---
@@ -516,18 +516,18 @@ The rules check the **colliders**, not the looks. The fancy model can be anythin
    - the wheels, battery, bumpers and arm touch the body;
    - the weapon touches the arm;
    - **the camera** (`RobotCameraSensor`) touches the body or a bumper with its model. It must not hang in the air or sit on the arm or the wheels;
-   - **a bumper must not be on the robot's rear:** no point of it may lie behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. The rear belongs to the rear target;
-   - **the rear target** (`ButtMarker`): its `Cylinder` touches the body and the `MarkerHitPoint` ball. `MarkerHitPoint` must not touch anything else, so that the opponent's sensor can see it. Both colliders can be moved; their size must not change;
-   - **the rear target is on the robot's rear:** the centre of the `MarkerHitPoint` ball lies behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. It must not be on a side, on the roof or at the front;
+   - **a bumper must not be on the robot's rear:** no point of it may lie behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. The rear belongs to `ButtMarker`;
+   - **`ButtMarker`:** its `Cylinder` touches the body and the `MarkerHitPoint` ball. `MarkerHitPoint` must not touch anything else, so that the opponent's sensor can see it. Its size and rotation must not change;
+   - **`ButtMarker` is on the robot's rear:** the centre of the `MarkerHitPoint` ball lies behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. It must not be on a side, on the roof or at the front;
    - **the battery stays free:** no other part (wheels, bumper, arm, weapon) may overlap it;
    - **parts must not hide inside each other.** At their original places the part prefabs overlap slightly (for example Wheels_Shape1 and Bumper_Shape1 by 4.5 cm), and that overlap is fine. Only what is extra counts: a wheel may reach into the body at most **2 cm** more than in the original layout. A bumper may reach into a wheel set at most **5 cm**; into the body and into other bumpers it may reach as deep as you like.
 4. **Size and placement.** The part prefabs are made so that at position (0, 0, 0) under the body they sit in the right place. The shift is measured from that place. Every part has its own limits:
 
-   | Restriction | Body (`body_shape`) | Battery (`battery_shape`) | Wheels (`wheels_shape`) | Bumper (`bumper_shape`) | Arm and weapon (`arm_armbase_shape`, `arm_weapon_shape`) | Rear target (`ButtMarker`) |
+   | Restriction | Body (`body_shape`) | Battery (`battery_shape`) | Wheels (`wheels_shape`) | Bumper (`bumper_shape`) | Arm and weapon (`arm_armbase_shape`, `arm_weapon_shape`) | `ButtMarker` |
    |---|---|---|---|---|---|---|
    | **Resize** | ±25 % | none | ±25 % | ±25 % | Y axis (length) ±50 %, X and Z axes ±25 % | none |
-   | **Shift** | none (centred) | ±5 cm on each axis from its original place | ±5 cm to the side (X axis), otherwise none | free, but not onto the back of the body | free | free |
-   | **Rotation** | none | none | any | any | any | any |
+   | **Shift** | none (centred) | ±5 cm on each axis from its original place | ±5 cm to the side (X axis), otherwise none | free, but not onto the back of the body | free | Y axis freely; Z axis only as far as touch and overlap allow; X axis none |
+   | **Rotation** | none | none | any | any | any | none |
    | **Touch** (must touch) | – | the body | the body | the body | arm the body, weapon the arm | `Cylinder` the body and the `MarkerHitPoint` ball; the ball lies behind the body's rear edge |
    | **Overlap** | – | no other part may overlap it | into the body at most 2 cm deeper than in the prefab | into the wheels at most 5 cm; into the body and other bumpers no limit; must not overlap the battery | must not overlap the battery | `MarkerHitPoint` must touch nothing except its own cylinder |
 

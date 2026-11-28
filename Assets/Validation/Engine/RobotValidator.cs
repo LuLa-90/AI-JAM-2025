@@ -390,6 +390,20 @@ namespace AIJam.Validation {
             var hit = cols.FirstOrDefault(x => x.name == "MarkerHitPoint");
             var stem = cols.FirstOrDefault(x => x.name == "Cylinder");
             if (hit == null || stem == null) return; // missing or disabled: reported by the collider check
+            // Against the template: no rotation and no shift to the side. Up/down (Y) is free; forward/back (Z) only as far as the touch rules below allow.
+            var template = c.Rules.RobotTemplate != null ? c.Rules.RobotTemplate.transform.Find("ButtMarker") : null;
+            if (template != null) {
+                foreach (var col in new[] { stem, hit }) {
+                    var want = template.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == col.name);
+                    if (want == null) continue;
+                    float side = PartCatalog.RelPos(col.transform, c.Root).x - PartCatalog.RelPos(want, c.Rules.RobotTemplate.transform).x;
+                    if (Mathf.Abs(side) > FixedOffset)
+                        c.Err("Position", $"ButtMarker: '{col.name}' is moved {side * 100f:0.#} cm to the side (X); the marker may shift only up/down (Y) and forward/back (Z).", col.transform);
+                    float turned = Quaternion.Angle(PartCatalog.RelRot(col.transform, c.Root), PartCatalog.RelRot(want, c.Rules.RobotTemplate.transform));
+                    if (col == stem && turned > FixedAngle)
+                        c.Err("Position", $"ButtMarker: '{col.name}' is rotated by {turned:0.#}°; the marker must keep the template's rotation.", col.transform);
+                }
+            }
             float min = c.Rules.MinAttachmentPenetration;
             if (!bodyCols.Any(b => Penetration(stem, b) >= min))
                 c.Err("Attachment", "ButtMarker: its 'Cylinder' doesn't touch the body.", stem.transform);
