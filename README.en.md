@@ -171,10 +171,37 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
 
 1. Leave the floor and the wall (solid colliders) unchanged.
 2. Keep the `SpawnPoint` markers **Home** and **Guest** where they are.
-3. Add your **traps and bonuses**: your own scripts on trigger colliders. Mark them for the robot's camera in red (trap) or green (bonus) in the RobotView layer.
+3. Add your **traps and bonuses**: your own scripts on trigger colliders. In the robot's view (the RobotView layer) every trap and every bonus must be a **box (Cube)** that has:
+   - scale **0.2, 0.2, 0.2**;
+   - a **trigger collider** (a Box Collider with **Is Trigger** on);
+   - the bright red material `Assets/Lights (Colors)/BrightRed` (trap) or the bright green `Assets/Lights (Colors)/BrightGreen` (bonus);
+   - the tag `Trap` (trap) or `Bonus` (bonus).
 4. Add looks, music, sounds, effects or NPCs as you like.
 5. Optionally set `ArenaViewAngle`: the camera angle from which the writing on the floor reads correctly.
 6. Save the arena as a **separate prefab**, not inside the robot prefab.
+
+> **Traps and bonuses must give a reward.** Every arena has its own traps and bonuses with their own effects, and teams use them in training. The robot must therefore learn from the reward what is a trap and what is a bonus: a trap's script gives the robot a negative reward, a bonus's script a positive one. Rewards apply only during training; in a match they have no effect.
+>
+> | Event | Recommended reward |
+> |---|---|
+> | entering a trap | −0.05 (recommended range −0.02 to −0.1) |
+> | picking up a bonus | +0.05 (recommended range +0.02 to +0.1) |
+>
+> - Give the reward **on entry**, not on every step.
+> - Keep the total per episode at most about ±0.25. A win on time is worth 0.5 and a knockout 1; with higher rewards the robot learns to collect bonuses instead of fighting.
+>
+> **Ready-made example:** `Assets/Scripts/HelperScripts/TrapBonusReward.cs`. Add it to the object with the trigger collider and set **Reward** in the Inspector (a negative number for a trap, a positive one for a bonus). Add the effect of your trap or bonus in a script of your own, or extend this one.
+>
+> ```csharp
+> public class TrapBonusReward : MonoBehaviour {
+>     [Range(-0.1f, 0.1f)] public float reward = -0.05f;   // trap; bonus: +0.05f
+>
+>     private void OnTriggerEnter(Collider other) {
+>         var agent = other.GetComponentInParent<RobotAgent>();
+>         if (agent != null) agent.AddReward(reward);
+>     }
+> }
+> ```
 
 The exact arena rules: [6.3 Arena](#63-arena).
 
@@ -600,7 +627,9 @@ Custom scripts on the robot are allowed, but validation lists them as warnings a
 3. **No solid obstacles.** Every other collider must be a **trigger**.
 4. **Start markers.** The arena has exactly one `SpawnPoint` marker **Home** and one **Guest**. They are at the floor and **symmetric about the centre**: Guest position = −Home position (on the x and z axes), and they are turned 180° relative to each other.
 5. **Traps and bonuses** are the team's scripts on trigger colliders. Validation cannot judge what custom code does, so it **lists every custom script** in the arena. Traps and bonuses are validated by the organising team.
+   - **A reward is mandatory:** a trap's script gives the robot a negative reward on entry, a bonus's script a positive one. The recommended size is 0.02 to 0.1. The example is in [2.2](#22-home-arena).
 6. **Agent view in the arena:**
+   - every trap and every bonus is, in the RobotView layer, a box (Cube) with scale 0.2, 0.2, 0.2, a trigger collider, the material `BrightRed` (trap) or `BrightGreen` (bonus) and the tag `Trap` or `Bonus` ([2.2](#22-home-arena));
    - red or green may only be on an object that has a trigger collider or is inside one. Fake traps and bonuses are an error;
    - white and blue are forbidden in the arena (fake robots and batteries);
    - nothing else belongs in the RobotView layer. The floor and the walls have no copies there; the camera background is black.

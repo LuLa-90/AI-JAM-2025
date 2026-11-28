@@ -171,10 +171,37 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
 
 1. Podlahu a stenu (pevné collidery) nechajte bez zmeny.
 2. Ponechajte značky `SpawnPoint` **Home** a **Guest** na ich miestach.
-3. Pridajte svoje **pasce a bonusy**: vlastné skripty na trigger collideroch. Pre kameru robota ich označte červenou (pasca) alebo zelenou (bonus) vo vrstve RobotView.
+3. Pridajte svoje **pasce a bonusy**: vlastné skripty na trigger collideroch. V pohľade robota (vrstva RobotView) musí byť každá pasca a každý bonus **kocka (Cube)**, ktorá má:
+   - mierku (Scale) **0.2, 0.2, 0.2**;
+   - **trigger collider** (Box Collider so zapnutým **Is Trigger**);
+   - jasnočervený materiál `Assets/Lights (Colors)/BrightRed` (pasca) alebo jasnozelený `Assets/Lights (Colors)/BrightGreen` (bonus);
+   - tag `Trap` (pasca) alebo `Bonus` (bonus).
 4. Pridajte vzhľad, hudbu, zvuky, efekty alebo NPC podľa seba.
 5. Voliteľne nastavte `ArenaViewAngle`: uhol kamery, z ktorého sa nápis na podlahe číta správne.
 6. Arénu uložte ako **samostatný prefab**, nie vnútri prefabu robota.
+
+> **Pasce a bonusy musia dávať odmenu (reward).** Každá aréna má vlastné pasce a bonusy s vlastnými účinkami a tímy ich používajú pri tréningu. Robot sa preto musí z odmeny dozvedieť, čo je pasca a čo bonus: skript pasce dá robotovi zápornú odmenu, skript bonusu kladnú. Odmeny platia iba počas tréningu, v zápase nemajú žiadny účinok.
+>
+> | Udalosť | Odporúčaná odmena |
+> |---|---|
+> | vstup do pasce | −0.05 (odporúčaný rozsah −0.02 až −0.1) |
+> | zobratie bonusu | +0.05 (odporúčaný rozsah +0.02 až +0.1) |
+>
+> - Odmenu dávajte **pri vstupe**, nie v každom kroku.
+> - Súčet za epizódu držte najviac okolo ±0.25. Výhra na čas má hodnotu 0.5 a knockout 1; pri vyšších odmenách sa robot naučí zbierať bonusy namiesto boja.
+>
+> **Hotový príklad:** `Assets/Scripts/HelperScripts/TrapBonusReward.cs`. Pridajte ho na objekt s trigger colliderom a v Inspectore nastavte **Reward** (záporné číslo pre pascu, kladné pre bonus). Účinok svojej pasce alebo bonusu doplňte vo vlastnom skripte, alebo tento skript rozšírte.
+>
+> ```csharp
+> public class TrapBonusReward : MonoBehaviour {
+>     [Range(-0.1f, 0.1f)] public float reward = -0.05f;   // pasca; bonus: +0.05f
+>
+>     private void OnTriggerEnter(Collider other) {
+>         var agent = other.GetComponentInParent<RobotAgent>();
+>         if (agent != null) agent.AddReward(reward);
+>     }
+> }
+> ```
 
 Presné pravidlá arény: [6.3 Aréna](#63-aréna).
 
@@ -600,7 +627,9 @@ Vlastné skripty na robote sú povolené, ale validácia ich vypíše ako varova
 3. **Žiadne pevné prekážky.** Každý iný collider musí byť **trigger**.
 4. **Štartovacie značky.** Aréna má presne jednu značku `SpawnPoint` **Home** a jednu **Guest**. Sú pri podlahe a **súmerné podľa stredu**: pozícia Guest = −pozícia Home (v osiach x a z) a sú otočené o 180° voči sebe.
 5. **Pasce a bonusy** sú skripty tímu na trigger collideroch. Validácia nevie posúdiť, čo vlastný kód robí, preto **vypíše každý vlastný skript** v aréne. Pasce a bonusy validuje organizačný tím.
+   - **Odmena je povinná:** skript pasce dá robotovi pri vstupe zápornú odmenu, skript bonusu kladnú. Odporúčaná veľkosť je 0.02 až 0.1. Príklad je v [2.2](#22-domáca-aréna).
 6. **Pohľad agenta v aréne:**
+   - každá pasca a každý bonus je vo vrstve RobotView kocka (Cube) s mierkou 0.2, 0.2, 0.2, s trigger colliderom, s materiálom `BrightRed` (pasca) alebo `BrightGreen` (bonus) a s tagom `Trap` alebo `Bonus` ([2.2](#22-domáca-aréna));
    - červená alebo zelená farba smie byť iba na objekte, ktorý má trigger collider alebo je v ňom. Falošné pasce a bonusy sú chyba;
    - biela a modrá sú v aréne zakázané (falošní roboti a batérie);
    - nič iné do vrstvy RobotView nepatrí. Podlaha ani steny tam nemajú kópie; pozadie kamery je čierne.
