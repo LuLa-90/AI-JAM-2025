@@ -221,10 +221,24 @@ namespace AIJam.Validation.Tests {
         }
 
         [Test]
-        public void Validator_BumperPushedBackOverTheWheels_IsAllowed() {
-            // bumpers are free to sit anywhere on the body, also over the wheels
-            var f = Robot(r => Find(r, "Bumper_Shape1").localPosition = new Vector3(0f, 0f, -0.05f));
-            Assert.IsFalse(Has(f, "Attachment") || Has(f, "Position"), string.Join("\n", f));
+        public void Validator_BumperPushedDeepIntoAWheelSet_Fails() {
+            // the wheel set is 7.4 cm wide: sideways and back, the bumper covers its whole width
+            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition = new Vector3(0.04f, 0f, -0.1f)), "Attachment", "into the wheels");
+        }
+
+        [Test]
+        public void Validator_BumperPushedBackOneCentimetreOverTheWheels_Passes() {
+            var f = Robot(r => Find(r, "Bumper_Shape1").localPosition = new Vector3(0f, 0f, -0.01f));
+            Assert.IsFalse(f.HasErrors(), string.Join("\n", f));
+        }
+
+        [Test]
+        public void Parts_EveryBumperAtItsPrefabPlace_IsWithinTheWheelOverlapLimit() {
+            foreach (var bumper in Group("Bumpers").Parts)
+                foreach (var wheels in Group("Wheel sets").Parts) {
+                    float overlap = PartCatalog.DefaultOverlap(bumper.Prefab, wheels.Prefab, c => c.enabled && !c.isTrigger);
+                    Assert.LessOrEqual(overlap, rules.MaxBumperWheelOverlap, $"{bumper.Prefab.name} in {wheels.Prefab.name}");
+                }
         }
 
         [Test]
@@ -495,23 +509,18 @@ namespace AIJam.Validation.Tests {
             Assert.IsFalse(f.HasErrors(), string.Join("\n", f));
         }
 
-        // ---- bumpers: the side facing the body may not lie past the edge of the body's bounding box
+        // ---- bumpers: not at the back of the body
         [Test]
-        public void Validator_BumperPastTheFrontEdgeOfTheBody_Fails() {
-            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition += new Vector3(0f, 0f, 0.15f)), "Attachment", "edge");
+        public void Validator_BumperOnTheRearOfTheBody_Fails() {
+            AssertFails(Robot(r => Find(r, "Bumper_Shape1").RotateAround(r.transform.position, Vector3.up, 180f)), "Attachment", "reaches behind");
         }
 
         [Test]
-        public void Validator_BumperPastTheSideEdgeOfTheBody_Fails() {
-            AssertFails(Robot(r => Find(r, "Bumper_Shape1").localPosition += new Vector3(0.4f, 0f, 0f)), "Attachment", "edge");
+        public void Validator_BumperAtItsPrefabPlace_IsNotBehindTheBody() {
+            Assert.IsFalse(Robot().Any(x => x.Message.Contains("reaches behind")));
         }
 
-        [Test]
-        public void Validator_BumperAtItsPrefabPlace_IsWithinTheBodyEdge() {
-            Assert.IsFalse(Robot().Any(x => x.Message.Contains("edge")));
-        }
-
-        // ---- battery: no bumper and no arm may overlap it
+        // ---- battery: no other part may overlap it
         private static void MoveOnto(GameObject r, string part, string collider, string target) {
             Physics.SyncTransforms();
             Find(r, part).position += Find(r, target).GetComponent<Collider>().bounds.center - Find(r, collider).GetComponent<Collider>().bounds.center;

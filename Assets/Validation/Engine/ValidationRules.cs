@@ -62,6 +62,8 @@ namespace AIJam.Validation {
         public float MaxWheelBodyPenetration = 0.02f;
         [Tooltip("A bumper or the arm may reach into the battery at most this deep, in metres (measuring noise only).")]
         public float MaxBatteryOverlap = 0.001f;
+        [Tooltip("A bumper may reach into a wheel set at most this deep, in metres. Into the body and into other bumpers there is no limit.")]
+        public float MaxBumperWheelOverlap = 0.05f;
 
         [Header("Vision")]
         public VisionPalette Palette;

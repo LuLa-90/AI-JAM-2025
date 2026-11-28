@@ -152,7 +152,8 @@ Postup:
    - **Sady kolies nepatria pod telo.** Jednu sadu (`Wheels_Shape…`) vložte do objektu `Wheels Left` a druhú do `Wheels Right`. Tieto objekty sú v šablóne pod koreňom a obsahujú wheel collidery a skript kolies. Sadu kolies nechajte na pozícii (0, 0, 0); tam sa dotýka každého z troch tiel.
    - Telo zostáva na mieste, kolesá môžete iba otáčať. Nárazníky a rameno môžete posúvať, otáčať a zrkadliť ľubovoľne. Diely sa musia dotýkať tela, ale nesmú sa do seba schovávať.
    - Kameru (`RobotCameraSensor`) posaďte na telo alebo na nárazník. Zadný cieľ (`ButtMarker`) patrí na zadnú stranu robota: jeho valček trčí z tela dozadu a guľka `MarkerHitPoint` na jeho konci sa ničoho iného nedotýka (pravidlo 6.2.2, bod 3).
-   - Batériu nechajte voľnú: nárazník ani rameno ju nesmú prekrývať.
+   - Batériu nechajte voľnú: žiadny iný diel ju nesmie prekrývať.
+   - Nárazník nedávajte na zadnú stranu tela a nezasúvajte ho do kolies hlbšie než 5 cm.
 4. **Pridajte senzory** (`ProximityRays`, `ButtSensorReciever`) podľa svojej stratégie. Kamera vidí steny čierne, takže ak má robot vnímať steny, pridajte `ProximityRays`.
 5. **Farby pohľadu agenta** nenastavujte ručne. Robí to komponent `PartVisionColor` na každom diele ([pravidlo 6.2.5](#625-pohľad-agenta)).
 6. Voliteľne pridajte efektný model vo vrstve **TournamentView**, bez colliderov.
@@ -515,20 +516,20 @@ Pravidlá kontrolujú **collidery**, nie vzhľad. Efektný model môže byť ľu
    - kolesá, batéria, nárazníky a rameno sa dotýkajú tela;
    - zbraň sa dotýka ramena;
    - **kamera** (`RobotCameraSensor`) sa svojím modelom dotýka tela alebo nárazníka. Nesmie visieť vo vzduchu ani sedieť na ramene či kolesách;
-   - **nárazník** nesmie ležať za hranou tela: jeho strana obrátená k telu musí byť vnútri ohraničujúceho kvádra (bounding box) tela `body_shape`. Von z tela môže trčať, odsunúť ho od tela nemôžete;
+   - **nárazník nesmie byť na zadku robota:** žiadny jeho bod nesmie ležať za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra (bounding box) `body_shape`. Zadná strana patrí zadnému cieľu;
    - **zadný cieľ** (`ButtMarker`): jeho `Cylinder` sa dotýka tela aj guľky `MarkerHitPoint`. `MarkerHitPoint` sa nesmie dotýkať ničoho iného, aby ho súperov senzor mohol vidieť. Oba collidery môžete posúvať, ich veľkosť sa meniť nesmie;
    - **zadný cieľ je na zadku robota:** stred guľky `MarkerHitPoint` leží za zadnou hranou tela, teda za najnižšou hodnotou osi Z ohraničujúceho kvádra `body_shape`. Na boku, na streche ani vpredu byť nesmie;
-   - **batéria zostáva voľná:** nárazník, rameno ani zbraň ju nesmú prekrývať;
-   - **diely sa nesmú schovávať do seba.** Prefaby dielov sa na svojich pôvodných miestach mierne prekrývajú (napríklad Wheels_Shape1 a Bumper_Shape1 o 4,5 cm) a toto prekrytie je v poriadku. Počíta sa iba to, čo je navyše: koleso smie do tela zasahovať najviac o **2 cm** viac než pri pôvodnom rozložení. Nárazník kolesá prekrývať smie.
+   - **batéria zostáva voľná:** žiadny iný diel (kolesá, nárazník, rameno, zbraň) ju nesmie prekrývať;
+   - **diely sa nesmú schovávať do seba.** Prefaby dielov sa na svojich pôvodných miestach mierne prekrývajú (napríklad Wheels_Shape1 a Bumper_Shape1 o 4,5 cm) a toto prekrytie je v poriadku. Počíta sa iba to, čo je navyše: koleso smie do tela zasahovať najviac o **2 cm** viac než pri pôvodnom rozložení. Nárazník smie do sady kolies zasahovať najviac **5 cm**; do tela a do iných nárazníkov smie zasahovať ľubovoľne hlboko.
 4. **Veľkosť a umiestnenie.** Prefaby dielov sú pripravené tak, že na pozícii (0, 0, 0) pod telom sedia na správnom mieste. Od tohto miesta sa meria posun. Každý diel má vlastné limity:
 
    | Obmedzenie | Telo (`body_shape`) | Batéria (`battery_shape`) | Kolesá (`wheels_shape`) | Nárazník (`bumper_shape`) | Rameno a zbraň (`arm_armbase_shape`, `arm_weapon_shape`) | Zadný cieľ (`ButtMarker`) |
    |---|---|---|---|---|---|---|
    | **Zmena veľkosti** | ±25 % | žiadna | ±25 % | ±25 % | os Y (dĺžka) ±50 %, osi X a Z ±25 % | žiadna |
-   | **Posun** | žiadny | ±5 cm v každej osi | žiadny | voľný | voľný | voľný |
+   | **Posun** | žiadny (v strede) | ±5 cm v každej osi od pôvodného miesta | žiadny | voľný, ale nie na zadnú stranu tela | voľný | voľný |
    | **Otočenie** | žiadne | žiadne | ľubovoľné | ľubovoľné | ľubovoľné | ľubovoľné |
-   | **Dotyk** (musí sa dotýkať) | – | tela | tela | tela; strana pri tele nesmie ležať za hranou tela | rameno tela, zbraň ramena | `Cylinder` tela aj guľky `MarkerHitPoint`; guľka leží za zadnou hranou tela |
-   | **Prekrytie** | – | nesmie ju prekrývať nárazník, rameno ani zbraň | do tela najviac o 2 cm hlbšie než v prefabe | nesmie prekrývať batériu; kolesá a telo prekrývať smie | nesmie prekrývať batériu | `MarkerHitPoint` sa nesmie dotýkať ničoho okrem svojho valčeka |
+   | **Dotyk** (musí sa dotýkať) | – | tela | tela | tela | rameno tela, zbraň ramena | `Cylinder` tela aj guľky `MarkerHitPoint`; guľka leží za zadnou hranou tela |
+   | **Prekrytie** | – | nesmie ju prekrývať žiadny iný diel | do tela najviac o 2 cm hlbšie než v prefabe | do kolies najviac 5 cm; do tela a iných nárazníkov bez limitu; batériu nesmie prekrývať | nesmie prekrývať batériu | `MarkerHitPoint` sa nesmie dotýkať ničoho okrem svojho valčeka |
 
    - **Nárazník** umiestnite, otočte a zrkadlite ľubovoľne, musí sa však dotýkať tela (bod 3).
    - **Kolesá** zostávajú na mieste, kam ich dáva prefab, ale môžete ich otočiť.
@@ -655,7 +656,8 @@ Táto kapitola je pre réžiu, rozhodcu a tých, ktorí spravujú validáciu. T�
   - pre každú skupinu `Scale Tolerance Percent` (povolená zmena veľkosti collidera), `Scale Tolerance Percent Y` (iný limit pre os Y, pri ramene 50; 0 = rovnaký ako ostatné osi), `Move` (`Free` = voľne, `Fixed` = bez posunu a otočenia, `Fixed Position` = bez posunu, otočenie voľné, `Percent Of Size` = posun o časť vlastnej veľkosti) a `Move Percent Of Size`;
   - `Battery Move Metres` (5 cm): povolený posun batérie; jej veľkosť a otočenie sú pevné;
   - `Max Wheel Body Penetration` (2 cm): o koľko smie koleso zasahovať do tela hlbšie, než sa prefaby prekrývajú na svojich pôvodných miestach;
-  - `Max Battery Overlap` (1 mm): ako hlboko smie nárazník alebo rameno zasahovať do batérie. Je to iba rezerva na nepresnosť merania;
+  - `Max Battery Overlap` (1 mm): ako hlboko smie iný diel zasahovať do batérie. Je to iba rezerva na nepresnosť merania;
+  - `Max Bumper Wheel Overlap` (5 cm): ako hlboko smie nárazník zasahovať do sady kolies;
   - tolerancie pre arénu a štartovacie značky;
   - `Behavior Name`, `Vector Observation Size` (10), šablóna robota, referenčná aréna a paleta.
 - **Farby pohľadu agenta** sú v `Assets/Validation/VisionPalette.asset`, jeden materiál na každú úlohu (pozadie, časť robota, pasca, bonus, batéria). Zmena farby v palete prefarbí príslušný materiál vrátane žiary (emission), takže ju prevezmú všetky prefaby. Materiály, ktorých farbu nezmeníte, zostanú nedotknuté, aby roboty z minulého ročníka videli to, na čom boli trénované.

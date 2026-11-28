@@ -321,18 +321,23 @@ namespace AIJam.Validation {
             foreach (var p in parts.Where(p => p.Group != "" && p != body)) {
                 var own = PartCatalog.OwnColliders(p.Root).Where(Solid).ToList();
                 bool isBumper = p.Root.GetComponent<BumperComponent>() != null;
-                if (isBumper || p.Root.GetComponent<ArmComponent>() != null) {
-                    float cover = 0f;
-                    foreach (var a in own) foreach (var b in battery) cover = Mathf.Max(cover, Penetration(a, b));
-                    if (cover > c.Rules.MaxBatteryOverlap)
-                        c.Err("Attachment", $"'{p.Root.name}' overlaps the battery by {cover * 100f:0.#} cm; bumpers and the arm must leave the battery free.", p.Root);
-                }
+                float cover = 0f;
+                foreach (var a in own) foreach (var b in battery) cover = Mathf.Max(cover, Penetration(a, b));
+                if (cover > c.Rules.MaxBatteryOverlap)
+                    c.Err("Attachment", $"'{p.Root.name}' overlaps the battery by {cover * 100f:0.#} cm; no other part may overlap the battery.", p.Root);
                 if (isBumper && bodyBox.HasValue && own.Count > 0) {
-                    var box = BoxIn(c.Root, own);
-                    var gap = Vector3.Max(box.min - bodyBox.Value.max, bodyBox.Value.min - box.max); // > 0: the bumper's near side lies past that edge
-                    float worst = Mathf.Max(gap.x, Mathf.Max(gap.y, gap.z));
-                    if (worst > 0f)
-                        c.Err("Attachment", $"'{p.Root.name}' lies past the edge of the body: the side facing the body is {worst * 100f:0.#} cm outside the body's bounding box. Move it back onto the body.", p.Root);
+                    // The rear of the robot is its -Z side; it belongs to the rear marker.
+                    float behind = bodyBox.Value.min.z - BoxIn(c.Root, own).min.z;
+                    if (behind > BoxSlack)
+                        c.Err("Attachment", $"'{p.Root.name}' reaches behind the rear edge of the body by {behind * 100f:0.#} cm; a bumper may not be at the back of the body.", p.Root);
+                }
+                if (isBumper) {
+                    foreach (var wheels in parts.Where(w => w.Root.GetComponent<WheelComponent>() != null)) {
+                        float into = 0f;
+                        foreach (var a in own) foreach (var b in PartCatalog.OwnColliders(wheels.Root).Where(Solid)) into = Mathf.Max(into, Penetration(a, b));
+                        if (into > c.Rules.MaxBumperWheelOverlap)
+                            c.Err("Attachment", $"'{p.Root.name}' reaches {into * 100f:0.#} cm into the wheels '{wheels.Root.name}' (max {c.Rules.MaxBumperWheelOverlap * 100f:0.#} cm).", p.Root);
+                    }
                 }
                 if (p.Root.GetComponent<ArmComponent>() != null) {
                     var weapon = own.Where(x => PartCatalog.ZoneKeyword(x.name) == "weapon").ToList();
@@ -399,6 +404,9 @@ namespace AIJam.Validation {
         }
 
         private static bool Solid(Collider col) => col.enabled && !col.isTrigger;
+
+        // Bounding-box edges closer than this count as level (rounding).
+        private const float BoxSlack = 0.0005f;
 
         /// <summary>Bounding box of the colliders along the robot's own axes (X right, Y up, Z forward).</summary>
         private static Bounds BoxIn(Transform root, IEnumerable<Collider> cols) {

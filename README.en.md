@@ -152,7 +152,8 @@ Procedure:
    - **Wheel sets do not go under the body.** Put one set (`Wheels_Shape…`) into the `Wheels Left` object and the other into `Wheels Right`. In the template these objects are under the root and hold the wheel colliders and the wheel script. Leave the wheel set at position (0, 0, 0); there it touches each of the three bodies.
    - The body stays in place; the wheels can only be rotated. Bumpers and the arm can be moved, rotated and mirrored freely. Parts must touch the body, but must not hide inside each other.
    - Mount the camera (`RobotCameraSensor`) on the body or on a bumper. The rear target (`ButtMarker`) belongs on the back of the robot: its cylinder sticks out of the body to the rear and the `MarkerHitPoint` ball at its end touches nothing else (rule 6.2.2, point 3).
-   - Keep the battery free: no bumper and no arm may overlap it.
+   - Keep the battery free: no other part may overlap it.
+   - Do not put a bumper on the back of the body, and do not push it more than 5 cm into the wheels.
 4. **Add sensors** (`ProximityRays`, `ButtSensorReciever`) to suit your strategy. The camera sees walls as black, so if the robot should sense walls, add `ProximityRays`.
 5. Do not set the **agent-view colours** by hand. The `PartVisionColor` component on every part does it ([rule 6.2.5](#625-agent-view)).
 6. Optionally add a fancy model in the **TournamentView** layer, without colliders.
@@ -515,20 +516,20 @@ The rules check the **colliders**, not the looks. The fancy model can be anythin
    - the wheels, battery, bumpers and arm touch the body;
    - the weapon touches the arm;
    - **the camera** (`RobotCameraSensor`) touches the body or a bumper with its model. It must not hang in the air or sit on the arm or the wheels;
-   - **a bumper** must not lie past the edge of the body: its side facing the body must be inside the bounding box of the body's `body_shape`. It can stick out of the body, but you cannot move it away from the body;
+   - **a bumper must not be on the robot's rear:** no point of it may lie behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. The rear belongs to the rear target;
    - **the rear target** (`ButtMarker`): its `Cylinder` touches the body and the `MarkerHitPoint` ball. `MarkerHitPoint` must not touch anything else, so that the opponent's sensor can see it. Both colliders can be moved; their size must not change;
    - **the rear target is on the robot's rear:** the centre of the `MarkerHitPoint` ball lies behind the rear edge of the body, that is behind the lowest Z value of the `body_shape` bounding box. It must not be on a side, on the roof or at the front;
-   - **the battery stays free:** no bumper, arm or weapon may overlap it;
-   - **parts must not hide inside each other.** At their original places the part prefabs overlap slightly (for example Wheels_Shape1 and Bumper_Shape1 by 4.5 cm), and that overlap is fine. Only what is extra counts: a wheel may reach into the body at most **2 cm** more than in the original layout. A bumper may overlap the wheels.
+   - **the battery stays free:** no other part (wheels, bumper, arm, weapon) may overlap it;
+   - **parts must not hide inside each other.** At their original places the part prefabs overlap slightly (for example Wheels_Shape1 and Bumper_Shape1 by 4.5 cm), and that overlap is fine. Only what is extra counts: a wheel may reach into the body at most **2 cm** more than in the original layout. A bumper may reach into a wheel set at most **5 cm**; into the body and into other bumpers it may reach as deep as you like.
 4. **Size and placement.** The part prefabs are made so that at position (0, 0, 0) under the body they sit in the right place. The shift is measured from that place. Every part has its own limits:
 
    | Restriction | Body (`body_shape`) | Battery (`battery_shape`) | Wheels (`wheels_shape`) | Bumper (`bumper_shape`) | Arm and weapon (`arm_armbase_shape`, `arm_weapon_shape`) | Rear target (`ButtMarker`) |
    |---|---|---|---|---|---|---|
    | **Resize** | ±25 % | none | ±25 % | ±25 % | Y axis (length) ±50 %, X and Z axes ±25 % | none |
-   | **Shift** | none | ±5 cm on each axis | none | free | free | free |
+   | **Shift** | none (centred) | ±5 cm on each axis from its original place | none | free, but not onto the back of the body | free | free |
    | **Rotation** | none | none | any | any | any | any |
-   | **Touch** (must touch) | – | the body | the body | the body; the side facing the body must not lie past the body's edge | arm the body, weapon the arm | `Cylinder` the body and the `MarkerHitPoint` ball; the ball lies behind the body's rear edge |
-   | **Overlap** | – | no bumper, arm or weapon may overlap it | into the body at most 2 cm deeper than in the prefab | must not overlap the battery; may overlap the wheels and the body | must not overlap the battery | `MarkerHitPoint` must touch nothing except its own cylinder |
+   | **Touch** (must touch) | – | the body | the body | the body | arm the body, weapon the arm | `Cylinder` the body and the `MarkerHitPoint` ball; the ball lies behind the body's rear edge |
+   | **Overlap** | – | no other part may overlap it | into the body at most 2 cm deeper than in the prefab | into the wheels at most 5 cm; into the body and other bumpers no limit; must not overlap the battery | must not overlap the battery | `MarkerHitPoint` must touch nothing except its own cylinder |
 
    - Place, turn and mirror a **bumper** freely, but it must touch the body (point 3).
    - **Wheels** stay at the place the prefab puts them, but you can rotate them.
@@ -655,7 +656,8 @@ This chapter is for the director, the referee and those who look after validatio
   - for every group `Scale Tolerance Percent` (allowed change of collider size), `Scale Tolerance Percent Y` (a different limit for the Y axis, 50 for the arm; 0 = the same as the other axes), `Move` (`Free` = freely, `Fixed` = no shift and no rotation, `Fixed Position` = no shift, free rotation, `Percent Of Size` = a shift by a share of its own size) and `Move Percent Of Size`;
   - `Battery Move Metres` (5 cm): the allowed shift of the battery; its size and rotation are fixed;
   - `Max Wheel Body Penetration` (2 cm): how much deeper a wheel may reach into the body than the prefabs overlap at their original places;
-  - `Max Battery Overlap` (1 mm): how deep a bumper or the arm may reach into the battery. It is only a margin for measuring error;
+  - `Max Battery Overlap` (1 mm): how deep another part may reach into the battery. It is only a margin for measuring error;
+  - `Max Bumper Wheel Overlap` (5 cm): how deep a bumper may reach into a wheel set;
   - tolerances for the arena and the start markers;
   - `Behavior Name`, `Vector Observation Size` (10), the robot template, the reference arena and the palette.
 - **The agent-view colours** are in `Assets/Validation/VisionPalette.asset`, one material per role (background, robot part, trap, bonus, battery). Changing a colour in the palette recolours the matching material including its glow (emission), so all prefabs pick it up. Materials whose colour you do not change stay untouched, so that last year's robots see what they were trained on.
