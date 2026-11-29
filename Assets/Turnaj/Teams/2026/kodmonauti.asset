@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7af6f366940d694b9071cf19f6550b7, type: 3}
+  m_Name: kodmonauti
+  m_EditorClassIdentifier: Assembly-CSharp::Turnaj.soTeam
+  TeamName: "K\xF3dmonauti"
+  RobotPrefab: {fileID: 7683608805336191050, guid: a8165e66d9c1dad4586fe1c2ff823f14, type: 3}
+  ArenaPrefab: {fileID: 2138863397555163107, guid: fa70af9fed079da4bbcb8112a9ac7344, type: 3}

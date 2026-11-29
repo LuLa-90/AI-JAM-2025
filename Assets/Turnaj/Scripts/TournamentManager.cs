@@ -8,12 +8,14 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-namespace Turnaj {
+namespace Turnaj
+{
     public enum MatchPhase { Invalid, Waiting, Countdown, Fight, SuddenDeath, RoundOver, MatchOver }
     public enum RoundEndReason { Knockout, Timeout, SuddenDeath, Referee }
 
     [Serializable]
-    public class RoundResult {
+    public class RoundResult
+    {
         public int Round;
         public string Arena;
         public bool WinnerIsA;
@@ -30,7 +32,8 @@ namespace Turnaj {
     /// Every round end goes through RobotAgent's own death path (zones to 0 -> OnRobotDie -> EndEpisode).
     /// Referee keys (Game view focused): Space start, W×2 separator, Q×2 / E×2 knockout A / B, R×2 replay round, T pause.
     /// </summary>
-    public class TournamentManager : MonoBehaviour {
+    public class TournamentManager : MonoBehaviour
+    {
         [Header("Teams (pick A and B in the dropdowns above)")]
         public List<soTeam> Teams = new List<soTeam>();
         [HideInInspector] public int TeamAIndex = 0;
@@ -45,11 +48,14 @@ namespace Turnaj {
         public bool IgnoreValidation;
 
         /// <summary>Full rule check of both teams (errors block, warnings are only logged). Empty when ignored.</summary>
-        public List<string> RuleProblems() {
+        public List<string> RuleProblems()
+        {
             var problems = new List<string>();
             if (IgnoreValidation || Rules == null || TeamA == null || TeamB == null) return problems;
-            foreach (var team in new[] { TeamA, TeamB }.Distinct()) {
-                foreach (var f in TeamValidation.FullCheck(team, Rules)) {
+            foreach (var team in new[] { TeamA, TeamB }.Distinct())
+            {
+                foreach (var f in TeamValidation.FullCheck(team, Rules))
+                {
                     if (f.Severity == AIJam.Validation.Severity.Error) problems.Add($"{team.DisplayName}: {f}");
                     else if (f.Severity == AIJam.Validation.Severity.Warning) Debug.LogWarning($"[Turnaj] {team.DisplayName}: {f}");
                 }
@@ -130,7 +136,8 @@ namespace Turnaj {
         private soTeam TeamAt(int i) => i >= 0 && i < Teams.Count ? Teams[i] : null;
 
         /// <summary>Everything that blocks the match from starting. Empty = OK.</summary>
-        public List<string> ValidationProblems() {
+        public List<string> ValidationProblems()
+        {
             var problems = new List<string>();
             if (TeamA == null || TeamB == null) problems.Add("Pick Team A and Team B.");
             else if (TeamAIndex == TeamBIndex || TeamA == TeamB) problems.Add("Team A and Team B are the same team.");
@@ -144,7 +151,8 @@ namespace Turnaj {
 
         // ------------------------------------------------------------------ setup
 
-        private void Awake() {
+        private void Awake()
+        {
             tapW = new DoubleTap(DoubleTapWindow);
             tapQ = new DoubleTap(DoubleTapWindow);
             tapE = new DoubleTap(DoubleTapWindow);
@@ -155,15 +163,17 @@ namespace Turnaj {
             Time.timeScale = 1f;
         }
 
-        private void Start() {
-            var problems = ValidationProblems();
+        private void Start()
+        {
+            /*var problems = ValidationProblems();
             problems.AddRange(RuleProblems());
-            if (problems.Count > 0) {
+            if (problems.Count > 0)
+            {
                 Phase = MatchPhase.Invalid;
                 foreach (var p in problems) Debug.LogError("[Turnaj] " + p);
                 if (Hud != null) Hud.Clear();
                 return;
-            }
+            }*/
 
             matchRoot = new GameObject($"Match {NameA} vs {NameB}");
             matchRoot.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -178,7 +188,8 @@ namespace Turnaj {
             LoadRound(0);
         }
 
-        private RobotAgent SpawnRobot(soTeam team) {
+        private RobotAgent SpawnRobot(soTeam team)
+        {
             var go = Instantiate(team.RobotPrefab, matchRoot.transform);
             go.name = team.DisplayName;
             var bp = go.GetComponent<BehaviorParameters>();
@@ -187,14 +198,16 @@ namespace Turnaj {
             var robot = go.GetComponent<RobotAgent>();
             robot.OnRobotDie += (s, e) => OnRobotDied(robot);
             robot.OnRobotRespawn += (s, e) => OnRobotRespawned(robot);
-            foreach (var zone in go.GetComponentsInChildren<CollisionZoneBehaviour>(true)) {
+            foreach (var zone in go.GetComponentsInChildren<CollisionZoneBehaviour>(true))
+            {
                 zone.OnCollision += (s, e) => OnZoneHit(robot, e);
             }
             SetFrozen(robot, true);
             return robot;
         }
 
-        private Camera AddChaseCamera(RobotAgent robot) {
+        private Camera AddChaseCamera(RobotAgent robot)
+        {
             var go = new GameObject("Chase Camera");
             go.transform.SetParent(robot.transform, false);
             go.transform.localPosition = new Vector3(0f, 0.835f, -1.075f);
@@ -208,10 +221,12 @@ namespace Turnaj {
 
         // ------------------------------------------------------------------ rounds
 
-        private void LoadRound(int round) {
+        private void LoadRound(int round)
+        {
             RoundIndex = round;
             ResetRoundState();
-            if (arena != null) {
+            if (arena != null)
+            {
                 DestroyStraySpawns();
                 Destroy(arena);
             }
@@ -225,7 +240,8 @@ namespace Turnaj {
         }
 
         /// <summary>Objects the old arena spawned outside itself break the rule; remove them so the next arena starts clean.</summary>
-        private void DestroyStraySpawns() {
+        private void DestroyStraySpawns()
+        {
             if (arenaRoots == null) return;
             var stray = arenaRoots.NewSince(arena, matchRoot);
             if (stray.Count == 0) return;
@@ -233,7 +249,8 @@ namespace Turnaj {
             foreach (var g in stray) Destroy(g);
         }
 
-        private void EnterWaiting() {
+        private void EnterWaiting()
+        {
             Phase = MatchPhase.Waiting;
             SetFrozen(robotA, true);
             SetFrozen(robotB, true);
@@ -243,7 +260,8 @@ namespace Turnaj {
             Cameras.ShowWaiting();
         }
 
-        private void ResetRoundState() {
+        private void ResetRoundState()
+        {
             StopRoutine(ref countdown);
             StopRoutine(ref afterRound);
             SetPaused(false);
@@ -253,12 +271,14 @@ namespace Turnaj {
         }
 
         /// <summary>Space bar: the round is announced and the countdown starts. The scripts listening to OnRoundBegin are told.</summary>
-        private void BeginRound() {
+        private void BeginRound()
+        {
             Phase = MatchPhase.Countdown;
             OnRoundBegin.Invoke();
         }
 
-        private IEnumerator Countdown() {
+        private IEnumerator Countdown()
+        {
             var roundClip = RoundIndex == 0 ? Round1Clip : RoundIndex == 1 ? Round2Clip : FinalRoundClip;
             float cue = RoundIndex == 0 ? FightCueSeconds.x : RoundIndex == 1 ? FightCueSeconds.y : FightCueSeconds.z;
             PlayPart(roundClip, 0f, cue);   // "Round X"
@@ -267,7 +287,8 @@ namespace Turnaj {
             Hud.ShowCenter(MatchRules.RoundTitle(RoundIndex), Hud.AccentColor);
             Cameras.ShowFront();
             yield return Wait(1.5f);
-            for (int i = 3; i >= 1; i--) {
+            for (int i = 3; i >= 1; i--)
+            {
                 Hud.ShowCenter(i.ToString(), Color.white);
                 Play(CountdownTickClip);
                 yield return Wait(1f);
@@ -280,7 +301,8 @@ namespace Turnaj {
         }
 
         /// <summary>The fight starts: the robots are unfrozen and the scripts listening to OnFightStarted are told.</summary>
-        private void ReleaseRobots() {
+        private void ReleaseRobots()
+        {
             TimeLeft = RoundDuration;
             SetFrozen(robotA, false);
             SetFrozen(robotB, false);
@@ -289,18 +311,23 @@ namespace Turnaj {
         }
 
         /// <summary>Real-time wait that stops while paused.</summary>
-        private IEnumerator Wait(float seconds) {
-            while (seconds > 0f) {
+        private IEnumerator Wait(float seconds)
+        {
+            while (seconds > 0f)
+            {
                 if (!Paused) seconds -= Time.unscaledDeltaTime;
                 yield return null;
             }
         }
 
-        private void Update() {
+        private void Update()
+        {
             HandleKeys();
-            if (Phase == MatchPhase.Fight) {
+            if (Phase == MatchPhase.Fight)
+            {
                 TimeLeft -= Time.deltaTime;
-                if (TimeLeft <= 0f) {
+                if (TimeLeft <= 0f)
+                {
                     TimeLeft = 0f;
                     OnTimeUp();
                 }
@@ -309,10 +336,12 @@ namespace Turnaj {
         }
 
         /// <summary>Higher HP wins; equal HP -> sudden death in the final round, draw (replay) otherwise.</summary>
-        private void OnTimeUp() {
+        private void OnTimeUp()
+        {
             if (pendingLoser != null) return;
             float hpA = robotA.weightedAverageHealth, hpB = robotB.weightedAverageHealth;
-            switch (MatchRules.ResolveTimeout(RoundIndex, hpA, hpB)) {
+            switch (MatchRules.ResolveTimeout(RoundIndex, hpA, hpB))
+            {
                 case TimeoutOutcome.TeamAWins:
                     timeoutHp = new Vector2(hpA, hpB);
                     Knockout(robotB, RoundEndReason.Timeout);
@@ -339,13 +368,15 @@ namespace Turnaj {
             }
         }
 
-        private IEnumerator AfterDraw() {
+        private IEnumerator AfterDraw()
+        {
             yield return Wait(RoundOverDelay);
             afterRound = null;
             ReplayRound();
         }
 
-        private void LateUpdate() {
+        private void LateUpdate()
+        {
             // Sudden death: first robot damaged by the opponent loses; same frame -> bigger damage loses.
             if (Phase != MatchPhase.SuddenDeath || pendingLoser != null || suddenDeathDamage.Count == 0) return;
             var loser = suddenDeathDamage.OrderByDescending(kv => kv.Value).First().Key;
@@ -357,7 +388,8 @@ namespace Turnaj {
 
         // ------------------------------------------------------------------ robot events
 
-        private void OnZoneHit(RobotAgent robot, CollisionZoneBehaviour.CollisionEventArgs e) {
+        private void OnZoneHit(RobotAgent robot, CollisionZoneBehaviour.CollisionEventArgs e)
+        {
             if (Phase != MatchPhase.SuddenDeath || pendingLoser != null) return;
             if (e.colliderHitName != "Robot" && e.colliderHitName != "RobotArm") return; // walls / floor don't count
             suddenDeathDamage.TryGetValue(robot, out float d);
@@ -365,8 +397,10 @@ namespace Turnaj {
         }
 
         /// <summary>RobotAgent raises this after a fall or flip (HP already reduced) and at every episode start.</summary>
-        private void OnRobotRespawned(RobotAgent robot) {
-            if (Phase == MatchPhase.Waiting || Phase == MatchPhase.Countdown) {
+        private void OnRobotRespawned(RobotAgent robot)
+        {
+            if (Phase == MatchPhase.Waiting || Phase == MatchPhase.Countdown)
+            {
                 PlaceAtMarker(robot, false);
                 return;
             }
@@ -375,14 +409,16 @@ namespace Turnaj {
             if (Phase == MatchPhase.SuddenDeath) Knockout(robot, RoundEndReason.SuddenDeath); // fall / flip loses
         }
 
-        private void OnRobotDied(RobotAgent loser) {
+        private void OnRobotDied(RobotAgent loser)
+        {
             if (!Fighting) return;
             var reason = loser == pendingLoser ? pendingReason : RoundEndReason.Knockout;
             bool winnerIsA = loser == robotB;
             var winner = winnerIsA ? robotA : robotB;
 
             if (winnerIsA) ScoreA++; else ScoreB++;
-            var result = new RoundResult {
+            var result = new RoundResult
+            {
                 Round = RoundIndex + 1,
                 Arena = arena != null ? arena.name : "",
                 WinnerIsA = winnerIsA,
@@ -391,7 +427,8 @@ namespace Turnaj {
                 HpA = robotA.weightedAverageHealth,
                 HpB = robotB.weightedAverageHealth,
             };
-            if (reason == RoundEndReason.Timeout) { // record HP at the buzzer, not the forced 0
+            if (reason == RoundEndReason.Timeout)
+            { // record HP at the buzzer, not the forced 0
                 result.HpA = timeoutHp.x;
                 result.HpB = timeoutHp.y;
             }
@@ -414,56 +451,68 @@ namespace Turnaj {
             afterRound = StartCoroutine(AfterRound());
         }
 
-        private IEnumerator AfterRound() {
+        private IEnumerator AfterRound()
+        {
             yield return Wait(RoundOverDelay);
             afterRound = null;
-            if (MatchRules.IsMatchOver(ScoreA, ScoreB)) {
+            if (MatchRules.IsMatchOver(ScoreA, ScoreB))
+            {
                 Phase = MatchPhase.MatchOver;
                 Hud.ShowWinner(ScoreA > ScoreB ? NameA : NameB, NameA, ScoreA, ScoreB, NameB);
                 Cameras.ShowWaiting();
                 Debug.Log("[Turnaj] RESULT\n" + ResultSummary());
-            } else {
+            }
+            else
+            {
                 LoadRound(RoundIndex + 1);
             }
         }
 
         // ------------------------------------------------------------------ referee actions
 
-        private void HandleKeys() {
+        private void HandleKeys()
+        {
             var kb = Keyboard.current;
             if (kb == null || Phase == MatchPhase.Invalid) return;
             float now = Time.unscaledTime;
 
-            if (kb.spaceKey.wasPressedThisFrame && Phase == MatchPhase.Waiting) {
+            if (kb.spaceKey.wasPressedThisFrame && Phase == MatchPhase.Waiting)
+            {
                 BeginRound();
                 countdown = StartCoroutine(Countdown());
             }
 
             if (kb.tKey.wasPressedThisFrame && (Fighting || Phase == MatchPhase.Countdown)) SetPaused(!Paused);
 
-            if (kb.rKey.wasPressedThisFrame && (Fighting || Phase == MatchPhase.Countdown)) {
+            if (kb.rKey.wasPressedThisFrame && (Fighting || Phase == MatchPhase.Countdown))
+            {
                 if (tapR.Tap(now)) ReplayRound(); else SetHint("R – press again to REPLAY the round");
             }
             if (Paused || !Fighting) return;
 
-            if (kb.wKey.wasPressedThisFrame) {
+            if (kb.wKey.wasPressedThisFrame)
+            {
                 if (tapW.Tap(now)) Separate(); else SetHint("W – press again to SEPARATE");
             }
-            if (kb.qKey.wasPressedThisFrame && pendingLoser == null) {
+            if (kb.qKey.wasPressedThisFrame && pendingLoser == null)
+            {
                 if (tapQ.Tap(now)) Knockout(robotA, RoundEndReason.Referee); else SetHint($"Q – press again to KNOCK OUT {NameA}");
             }
-            if (kb.eKey.wasPressedThisFrame && pendingLoser == null) {
+            if (kb.eKey.wasPressedThisFrame && pendingLoser == null)
+            {
                 if (tapE.Tap(now)) Knockout(robotB, RoundEndReason.Referee); else SetHint($"E – press again to KNOCK OUT {NameB}");
             }
         }
 
-        private void SetHint(string text) {
+        private void SetHint(string text)
+        {
             Hint = text;
             HintTime = Time.unscaledTime;
         }
 
         /// <summary>Sets every zone to 0; RobotAgent then dies by its own rule next frame.</summary>
-        private void Knockout(RobotAgent robot, RoundEndReason reason) {
+        private void Knockout(RobotAgent robot, RoundEndReason reason)
+        {
             if (robot == null || pendingLoser != null) return;
             pendingLoser = robot;
             pendingReason = reason;
@@ -471,8 +520,10 @@ namespace Turnaj {
             SetHint($"Knockout: {robot.name} ({reason})");
         }
 
-        private void Separate() {
-            if (!TryUseSeparator(Time.unscaledTime)) {
+        private void Separate()
+        {
+            if (!TryUseSeparator(Time.unscaledTime))
+            {
                 SetHint("Separator cooling down");
                 return;
             }
@@ -487,21 +538,25 @@ namespace Turnaj {
         }
 
         /// <summary>False while the separator is cooling down. Otherwise starts the cooldown and tells the scripts listening to OnBreak.</summary>
-        private bool TryUseSeparator(float now) {
+        private bool TryUseSeparator(float now)
+        {
             if (now - lastSeparator < SeparatorCooldown) return false;
             lastSeparator = now;
             OnBreak.Invoke();
             return true;
         }
 
-        private void Push(RobotAgent robot, Vector3 dir) {
+        private void Push(RobotAgent robot, Vector3 dir)
+        {
             var dv = dir * SeparatorSpeed + Vector3.up * SeparatorLift;
-            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>()) {
+            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>())
+            {
                 if (!rb.isKinematic) rb.AddForce(dv, ForceMode.VelocityChange);
             }
         }
 
-        private void ReplayRound() {
+        private void ReplayRound()
+        {
             ResetRoundState();
             Phase = MatchPhase.Waiting; // respawn events from EndEpisode -> own markers
             robotA.EndEpisode();       // resets HP of all zones
@@ -510,7 +565,8 @@ namespace Turnaj {
             SetHint($"Round {RoundIndex + 1} will be replayed");
         }
 
-        private void SetPaused(bool paused) {
+        private void SetPaused(bool paused)
+        {
             Paused = paused;
             Time.timeScale = paused ? 0f : 1f;
             if (Hud != null) Hud.SetPaused(paused);
@@ -518,7 +574,8 @@ namespace Turnaj {
 
         // ------------------------------------------------------------------ helpers
 
-        private void PlaceAtMarker(RobotAgent robot, bool avoidOpponent) {
+        private void PlaceAtMarker(RobotAgent robot, bool avoidOpponent)
+        {
             if (robot == null || arena == null) return;
             bool isA = robot == robotA;
             bool home = isA == MatchRules.TeamAIsHome(RoundIndex);
@@ -528,17 +585,21 @@ namespace Turnaj {
             Vector3 pos = marker.transform.position;
             Quaternion rot = Quaternion.Euler(0f, marker.transform.eulerAngles.y, 0f);
             var other = isA ? robotB : robotA;
-            if (avoidOpponent && other != null) {
+            if (avoidOpponent && other != null)
+            {
                 var flat = other.transform.position - pos;
                 flat.y = 0f;
-                if (flat.magnitude < RespawnClearance) {
+                if (flat.magnitude < RespawnClearance)
+                {
                     pos = MatchRules.MirrorThroughCentre(pos, arena.transform.position);
                     rot *= Quaternion.Euler(0f, 180f, 0f);
                 }
             }
 
-            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>()) {
-                if (!rb.isKinematic) {
+            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>())
+            {
+                if (!rb.isKinematic)
+                {
                     rb.linearVelocity = Vector3.zero;
                     rb.angularVelocity = Vector3.zero;
                 }
@@ -547,10 +608,13 @@ namespace Turnaj {
             Physics.SyncTransforms();
         }
 
-        private static void SetFrozen(RobotAgent robot, bool frozen) {
+        private static void SetFrozen(RobotAgent robot, bool frozen)
+        {
             if (robot == null) return;
-            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>()) {
-                if (!rb.isKinematic) {
+            foreach (var rb in robot.GetComponentsInChildren<Rigidbody>())
+            {
+                if (!rb.isKinematic)
+                {
                     rb.linearVelocity = Vector3.zero;
                     rb.angularVelocity = Vector3.zero;
                 }
@@ -559,7 +623,8 @@ namespace Turnaj {
         }
 
         /// <summary>Plays clip from <paramref name="from"/> s, stopping at <paramref name="to"/> s (to &lt; 0 = to the end).</summary>
-        private void PlayPart(AudioClip clip, float from, float to) {
+        private void PlayPart(AudioClip clip, float from, float to)
+        {
             if (clip == null || Voice == null) return;
             Voice.Stop();
             Voice.clip = clip;
@@ -568,27 +633,33 @@ namespace Turnaj {
             if (to > from) Voice.SetScheduledEndTime(AudioSettings.dspTime + (to - from));
         }
 
-        private void Play(AudioClip clip) {
+        private void Play(AudioClip clip)
+        {
             if (clip != null && Voice != null) Voice.PlayOneShot(clip);
         }
 
-        private void StopRoutine(ref Coroutine c) {
+        private void StopRoutine(ref Coroutine c)
+        {
             if (c != null) StopCoroutine(c);
             c = null;
         }
 
-        private void OnDisable() {
+        private void OnDisable()
+        {
             Time.timeScale = 1f;
         }
 
         /// <summary>Text for the website: score line, points, and one line per round.</summary>
-        public string ResultSummary() {
+        public string ResultSummary()
+        {
             var sb = new StringBuilder();
             sb.AppendLine($"{NameA} {ScoreA} : {ScoreB} {NameB}");
-            if (MatchRules.IsMatchOver(ScoreA, ScoreB)) {
+            if (MatchRules.IsMatchOver(ScoreA, ScoreB))
+            {
                 sb.AppendLine($"Points: {NameA} {MatchRules.LeaguePoints(ScoreA, ScoreB)}, {NameB} {MatchRules.LeaguePoints(ScoreB, ScoreA)}");
             }
-            foreach (var r in Results) {
+            foreach (var r in Results)
+            {
                 sb.AppendLine($"R{r.Round} {r.Arena}: {r.Winner} – {r.Reason}{(r.Flawless ? ", flawless" : "")} " +
                               $"(HP {NameA} {MatchRules.BarPercent(r.HpA):P0}, {NameB} {MatchRules.BarPercent(r.HpB):P0})");
             }

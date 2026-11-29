@@ -35,8 +35,6 @@ namespace AIJam.Validation {
             public MoveLimit Move = MoveLimit.Free;
             [Tooltip("For Move = Percent Of Size: allowed shift along each collider axis, in percent of the collider's prefab size.")]
             public float MovePercentOfSize = 0f;
-            [Tooltip("For Move = Fixed Position: allowed shift to the side (the robot's X axis), in metres. 0 = no shift at all.")]
-            public float SideShiftMetres = 0f;
             public List<PartEntry> Parts = new List<PartEntry>();
         }
 
@@ -62,10 +60,6 @@ namespace AIJam.Validation {
         [Header("Attachment (penetration in metres)")]
         public float MinAttachmentPenetration = 0.0001f;
         public float MaxWheelBodyPenetration = 0.02f;
-        [Tooltip("A bumper or the arm may reach into the battery at most this deep, in metres (measuring noise only).")]
-        public float MaxBatteryOverlap = 0.001f;
-        [Tooltip("A bumper may reach into a wheel set at most this deep, in metres. Into the body and into other bumpers there is no limit.")]
-        public float MaxBumperWheelOverlap = 0.05f;
 
         [Header("Vision")]
         public VisionPalette Palette;

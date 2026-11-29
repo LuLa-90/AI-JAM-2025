@@ -356,35 +356,6 @@ namespace AIJam.RobotScripts.Tests {
             Assert.AreEqual(0, lines, "logging every hit slows training down");
         }
 
-        // ---------------------------------------------------------------- trap and bonus reward (example script)
-
-        private TrapBonusReward Trap(float reward) {
-            var trap = Box("trap", Far, true, "Trap").gameObject.AddComponent<TrapBonusReward>();
-            trap.reward = reward;
-            return trap;
-        }
-
-        private static void EnterTrigger(TrapBonusReward trap, Collider other) =>
-            typeof(TrapBonusReward).GetMethod("OnTriggerEnter", Private).Invoke(trap, new object[] { other });
-
-        [Test]
-        public void TrapBonusReward_GivesItsRewardToTheRobotThatEnters() {
-            var robot = Robot("A");
-            var agent = robot.GetComponent<RobotAgent>();
-            float before = agent.GetCumulativeReward();
-
-            EnterTrigger(Trap(-0.05f), robot.GetComponentInChildren<Collider>());
-            Assert.AreEqual(-0.05f, agent.GetCumulativeReward() - before, 1e-5f);
-
-            EnterTrigger(Trap(0.08f), robot.GetComponentInChildren<Collider>());
-            Assert.AreEqual(0.03f, agent.GetCumulativeReward() - before, 1e-5f);
-        }
-
-        [Test]
-        public void TrapBonusReward_IgnoresObjectsThatAreNotRobots() {
-            Assert.DoesNotThrow(() => EnterTrigger(Trap(-0.05f), Box("npc", Far, false)));
-        }
-
         // ---------------------------------------------------------------- sensors
 
         private Collider Box(string name, Vector3 position, bool trigger, string tag = null) {

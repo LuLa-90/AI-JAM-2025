@@ -161,6 +161,7 @@ GameObject:
   m_Component:
   - component: {fileID: 355111875}
   - component: {fileID: 355111874}
+  - component: {fileID: 355111876}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -248,6 +249,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &355111876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 355111873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &764965574
 GameObject:
   m_ObjectHideFlags: 0
@@ -285,6 +315,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ca3683241f16c24baebd15d926c9c2c, type: 2}
   - {fileID: 11400000, guid: 64cbfc5c38846e74c820b806912dfbe1, type: 2}
   TeamIndex: 0
+  SingleRobot: {fileID: 2806271201138486441, guid: ccc0ddb824689fc48acaf2d85d67bf36, type: 3}
+  SingleArena: {fileID: 3895609331702581733, guid: 74d31169834fb65468c78be929666b90, type: 3}
   Rules: {fileID: 11400000, guid: aa25ab8605f98f64ca2fbd471acbd5ab, type: 2}
   EnemyPrefab: {fileID: 7683608805336191050, guid: 0b597e90f07aea4478a5e35762c594a1, type: 3}
   SpectatorCamera: {fileID: 1075697236}
@@ -292,6 +324,7 @@ MonoBehaviour:
   EnemyTurnGain: 2
   ProbeSpeed: 4
   TrapDriveTime: 3
+  TrapThrottle: 0.6
 --- !u!4 &764965576
 Transform:
   m_ObjectHideFlags: 0
@@ -434,6 +467,9 @@ MonoBehaviour:
   enemyDistanceRF: 0.2
   arenaPositionRF: 0.2
   collisionCombinationRF: 0.7
+  hitRF: 0.5
+  damageTakenRF: 0
+  timeoutRF: 0.5
 --- !u!4 &2076889150
 Transform:
   m_ObjectHideFlags: 0

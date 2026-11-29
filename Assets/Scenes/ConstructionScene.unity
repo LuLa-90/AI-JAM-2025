@@ -3254,7 +3254,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3605481103489385880, guid: bfafbe056526a4f47a6066016cc4387b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.052
       objectReference: {fileID: 0}
     - target: {fileID: 3605481103489385880, guid: bfafbe056526a4f47a6066016cc4387b, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3884,6 +3884,9 @@ MonoBehaviour:
   enemyDistanceRF: 0.3
   arenaPositionRF: 0
   collisionCombinationRF: 0.8
+  hitRF: 0.5
+  damageTakenRF: 0
+  timeoutRF: 0.5
 --- !u!4 &1966381892
 Transform:
   m_ObjectHideFlags: 0

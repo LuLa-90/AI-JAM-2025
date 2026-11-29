@@ -1,0 +1,245 @@
+{
+    "RobotAgent": {
+        "checkpoints": [
+            {
+                "steps": 399910,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-399910.onnx",
+                "reward": 0.9086253468745521,
+                "creation_time": 1795884792.869137,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-399910.pt"
+                ]
+            },
+            {
+                "steps": 499919,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-499919.onnx",
+                "reward": -0.6452305557073227,
+                "creation_time": 1795885454.8335893,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-499919.pt"
+                ]
+            },
+            {
+                "steps": 599932,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-599932.onnx",
+                "reward": -1.2124301760923117,
+                "creation_time": 1795886123.0650117,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-599932.pt"
+                ]
+            },
+            {
+                "steps": 699902,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-699902.onnx",
+                "reward": null,
+                "creation_time": 1795886814.2307,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-699902.pt"
+                ]
+            },
+            {
+                "steps": 799969,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-799969.onnx",
+                "reward": 0.06712560963933356,
+                "creation_time": 1795887494.9845688,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-799969.pt"
+                ]
+            },
+            {
+                "steps": 899925,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-899925.onnx",
+                "reward": 0.036552300599093236,
+                "creation_time": 1795888172.9571083,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-899925.pt"
+                ]
+            },
+            {
+                "steps": 999951,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-999951.onnx",
+                "reward": 0.4804187978831275,
+                "creation_time": 1795888857.9067764,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-999951.pt"
+                ]
+            },
+            {
+                "steps": 1099975,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1099975.onnx",
+                "reward": 0.14369490396024454,
+                "creation_time": 1795889546.3970168,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1099975.pt"
+                ]
+            },
+            {
+                "steps": 1199872,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1199872.onnx",
+                "reward": 0.7558906573685817,
+                "creation_time": 1795890236.47696,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1199872.pt"
+                ]
+            },
+            {
+                "steps": 1299990,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1299990.onnx",
+                "reward": 0.19915761495940387,
+                "creation_time": 1795890923.4663785,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1299990.pt"
+                ]
+            },
+            {
+                "steps": 1399926,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1399926.onnx",
+                "reward": -1.4142604982480407,
+                "creation_time": 1795891614.9225268,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1399926.pt"
+                ]
+            },
+            {
+                "steps": 1499974,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1499974.onnx",
+                "reward": 0.4158909957623109,
+                "creation_time": 1795892303.6867542,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1499974.pt"
+                ]
+            },
+            {
+                "steps": 1599998,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1599998.onnx",
+                "reward": -0.4836101796012372,
+                "creation_time": 1795892994.634423,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1599998.pt"
+                ]
+            },
+            {
+                "steps": 1699924,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1699924.onnx",
+                "reward": 0.5665845539635763,
+                "creation_time": 1795893683.6906507,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1699924.pt"
+                ]
+            },
+            {
+                "steps": 1799910,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1799910.onnx",
+                "reward": 0.20270866790087894,
+                "creation_time": 1795894381.961947,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1799910.pt"
+                ]
+            },
+            {
+                "steps": 1853937,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1853937.onnx",
+                "reward": 0.734193948097527,
+                "creation_time": 1795894759.612817,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1853937.pt"
+                ]
+            },
+            {
+                "steps": 1899963,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1899963.onnx",
+                "reward": 0.34094363497570157,
+                "creation_time": 1795904351.5169878,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1899963.pt"
+                ]
+            },
+            {
+                "steps": 1999964,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1999964.onnx",
+                "reward": 1.3956934993620962,
+                "creation_time": 1795905071.252114,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-1999964.pt"
+                ]
+            },
+            {
+                "steps": 2099984,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2099984.onnx",
+                "reward": 0.14164970228011953,
+                "creation_time": 1795905782.9888756,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2099984.pt"
+                ]
+            },
+            {
+                "steps": 2199905,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2199905.onnx",
+                "reward": -0.12937158822702866,
+                "creation_time": 1795906500.9056232,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2199905.pt"
+                ]
+            },
+            {
+                "steps": 2299928,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2299928.onnx",
+                "reward": 0.091211885601903,
+                "creation_time": 1795907218.466065,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2299928.pt"
+                ]
+            },
+            {
+                "steps": 2399920,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2399920.onnx",
+                "reward": 0.3462949890643358,
+                "creation_time": 1795907931.6054678,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2399920.pt"
+                ]
+            },
+            {
+                "steps": 2499917,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2499917.onnx",
+                "reward": -0.45384508718012107,
+                "creation_time": 1795908644.3351836,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2499917.pt"
+                ]
+            },
+            {
+                "steps": 2500045,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2500045.onnx",
+                "reward": -0.45384508718012107,
+                "creation_time": 1795908644.4583719,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2500045.pt"
+                ]
+            },
+            {
+                "steps": 2500045,
+                "file_path": "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2500045.onnx",
+                "reward": null,
+                "creation_time": 1795939785.7210393,
+                "auxillary_file_paths": [
+                    "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2500045.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 2500045,
+            "file_path": "results\\Edrom_faza3pathodin\\RobotAgent.onnx",
+            "reward": null,
+            "creation_time": 1795939785.7210393,
+            "auxillary_file_paths": [
+                "results\\Edrom_faza3pathodin\\RobotAgent\\RobotAgent-2500045.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.2.2+cu121"
+    }
+}

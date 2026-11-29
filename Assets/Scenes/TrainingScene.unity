@@ -4114,8 +4114,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57513dd360039b04fa4adcb4e325cb8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  robotPrefabA: {fileID: 4561580512663870113, guid: da63a55927d91524f89110fd50da0d09, type: 3}
-  robotPrefabB: {fileID: 4561580512663870113, guid: da63a55927d91524f89110fd50da0d09, type: 3}
+  robotPrefabA: {fileID: 7076119585702257543, guid: 98c95c3e1e9cef3439e2dd26e289ac6d, type: 3}
+  robotPrefabB: {fileID: 6841966154685111055, guid: 728df478607570a4b9b48173284c67ba, type: 3}
+  teamArenaPrefab: {fileID: 0}
   numOfArenas: 5
 --- !u!4 &1416550321
 Transform:
@@ -4211,11 +4212,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   movementRF: 0
-  facingRF: 0.389
+  facingRF: 0.959
   armAngleRF: 0.167
   enemyDistanceRF: 0.533
   arenaPositionRF: 0.111
   collisionCombinationRF: 0.644
+  hitRF: 0.5
+  damageTakenRF: 0
+  timeoutRF: 0.5
 --- !u!4 &1701397034
 Transform:
   m_ObjectHideFlags: 0

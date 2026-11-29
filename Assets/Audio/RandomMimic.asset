@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1233149941 &-8650698132458968984
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 04-scream_{-8650698132458968984}
+  m_AudioClip: {fileID: 8300000, guid: fb8084bb740f28447ac6d107ea3ad556, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-7342842149820956078
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 03-scream_{-7342842149820956078}
+  m_AudioClip: {fileID: 8300000, guid: a1559fa2b5aa2ea448d83df729c27519, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-4851533703161485888
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 06-scream_{-4851533703161485888}
+  m_AudioClip: {fileID: 8300000, guid: fdf4777737443d04bab7c33b91fb8d92, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-3332373704214576566
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 13-scream_{-3332373704214576566}
+  m_AudioClip: {fileID: 8300000, guid: 5b96ac0b01f87a94b9bad410668a3401, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-2222638615780281346
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 10-scream_{-2222638615780281346}
+  m_AudioClip: {fileID: 8300000, guid: 96a419cff653b034fb1fd4833b2994df, type: 3}
+  m_Volume: 0
+  m_Enabled: 0
+--- !u!1233149941 &-1467373997338680751
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 08-scream_{-1467373997338680751}
+  m_AudioClip: {fileID: 8300000, guid: 266647b46edbec54894e5f7d82b6cdd6, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &1908805911495240582
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 05-scream_{1908805911495240582}
+  m_AudioClip: {fileID: 8300000, guid: 4e90f678082e4a7498084e430d65b6ac, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &2938140142295141601
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 09-scream_{2938140142295141601}
+  m_AudioClip: {fileID: 8300000, guid: 2425a9726514daf499563233fec7cc6e, type: 3}
+  m_Volume: 0
+  m_Enabled: 0
+--- !u!1307931743 &6418180475301049370
+AudioRandomContainer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RandomMimic
+  m_Volume: -10
+  m_Pitch: 1119
+  m_AutomaticTriggerTime: 0
+  m_LoopCount: 1
+  m_VolumeRandomizationRange: {x: 0, y: 0}
+  m_PitchRandomizationRange: {x: 0, y: 1054.3823}
+  m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
+  m_LoopCountRandomizationRange: {x: 0, y: 0}
+  m_Elements:
+  - {fileID: 7099605027002200066}
+  - {fileID: 6634886914065651009}
+  - {fileID: -7342842149820956078}
+  - {fileID: -8650698132458968984}
+  - {fileID: 1908805911495240582}
+  - {fileID: -4851533703161485888}
+  - {fileID: 8311371437114848432}
+  - {fileID: -1467373997338680751}
+  - {fileID: 2938140142295141601}
+  - {fileID: -2222638615780281346}
+  - {fileID: 7307895925493800629}
+  - {fileID: 8271314517243391089}
+  - {fileID: -3332373704214576566}
+  m_AvoidRepeatingLast: 0
+  m_PlaybackMode: 1
+  m_TriggerMode: 1
+  m_AutomaticTriggerMode: 1
+  m_LoopMode: 1
+  m_VolumeRandomizationEnabled: 0
+  m_PitchRandomizationEnabled: 1
+  m_AutomaticTriggerTimeRandomizationEnabled: 0
+  m_LoopCountRandomizationEnabled: 0
+--- !u!1233149941 &6634886914065651009
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 02-scream_{6634886914065651009}
+  m_AudioClip: {fileID: 8300000, guid: 55d36a6bfd0fa704db2c722547494517, type: 3}
+  m_Volume: 0
+  m_Enabled: 0
+--- !u!1233149941 &7099605027002200066
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 01-scream_{7099605027002200066}
+  m_AudioClip: {fileID: 8300000, guid: 4cac6595d8bd8294abef8cf5393ecf85, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &7307895925493800629
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 11-scream_{7307895925493800629}
+  m_AudioClip: {fileID: 8300000, guid: 7aa71a802418e404b92ac6a5529b1850, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &8271314517243391089
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 12-scream_{8271314517243391089}
+  m_AudioClip: {fileID: 8300000, guid: e8489f6203261c3478d9bad45ff83b57, type: 3}
+  m_Volume: 0
+  m_Enabled: 0
+--- !u!1233149941 &8311371437114848432
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 07-scream_{8311371437114848432}
+  m_AudioClip: {fileID: 8300000, guid: f168590818908fe448e677402cd0fdd5, type: 3}
+  m_Volume: 0
+  m_Enabled: 1

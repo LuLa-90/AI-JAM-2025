@@ -415,10 +415,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8350182058117120633}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 10
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -458,6 +458,7 @@ MonoBehaviour:
     m_Interactions: 
     m_SingletonActionBindings: []
     m_Flags: 0
+    m_Priority: 0
   rightWheelsAxis:
     m_Name: Right Wheels Axis
     m_Type: 0
@@ -467,6 +468,7 @@ MonoBehaviour:
     m_Interactions: 
     m_SingletonActionBindings: []
     m_Flags: 0
+    m_Priority: 0
   armLiftAction:
     m_Name: Arm Lift
     m_Type: 0
@@ -476,6 +478,7 @@ MonoBehaviour:
     m_Interactions: 
     m_SingletonActionBindings: []
     m_Flags: 0
+    m_Priority: 0
   rightWheels:
   - {fileID: 7622900895292403281}
   - {fileID: 5811942603899217798}
@@ -483,7 +486,6 @@ MonoBehaviour:
   - {fileID: 5669800566054811127}
   - {fileID: 8084870051491142927}
   armComponent: {fileID: 0}
-  motorTorqueMax: 25
 --- !u!114 &6841966154685111055
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -507,6 +509,7 @@ MonoBehaviour:
   enemyDistanceRwd: 0
   arenaPositionRwd: 0
   collisionCombinationRwd: 0
+  collisionHitRwd: 0
   sensors:
   - {fileID: 6447955810599380905}
   - {fileID: 5736572889382902401}
@@ -519,6 +522,7 @@ MonoBehaviour:
   zoneComponents: []
   enemyRobot: {fileID: 0}
   weightedAverageHealth: 1
+  maxEpisodeSeconds: 90
   maxEnemyDistance: 4
   maxArenaRadius: 4
 --- !u!114 &514956196694064782
@@ -538,14 +542,14 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 2
-      BranchSizes: 02000000
+      BranchSizes: 02000000i
     VectorActionSize: 
     VectorActionDescriptions: []
     VectorActionSpaceType: 1
     hasUpgradedBrainParametersWithActionSpec: 1
   m_Model: {fileID: 5022602860645237092, guid: 037fffbcb23b16f41801cdaf984f1d9a, type: 3}
   m_InferenceDevice: 0
-  m_BehaviorType: 0
+  m_BehaviorType: 2
   m_BehaviorName: Santa
   TeamId: 0
   m_UseChildSensors: 1
@@ -610,7 +614,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: f811f18a8cb1a124299a3ed6a2e97102, type: 3}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: f811f18a8cb1a124299a3ed6a2e97102, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.5
@@ -1282,7 +1286,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: dc3624f6b52622b4dac3cf7f4d3d5c41, type: 3}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: dc3624f6b52622b4dac3cf7f4d3d5c41, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.5
@@ -2199,7 +2203,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: dc3624f6b52622b4dac3cf7f4d3d5c41, type: 3}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: dc3624f6b52622b4dac3cf7f4d3d5c41, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.5

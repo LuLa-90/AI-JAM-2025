@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7af6f366940d694b9071cf19f6550b7, type: 3}
+  m_Name: NoSusWitUs
+  m_EditorClassIdentifier: Assembly-CSharp::Turnaj.soTeam
+  TeamName: No Sus Without Us
+  RobotPrefab: {fileID: 6428795192209815909, guid: 49d2923671a996a4da826ef7a806a7ed, type: 3}
+  ArenaPrefab: {fileID: 680453617655590830, guid: fa3eaf5e93467bb4a9ee49669b3c62af, type: 3}
