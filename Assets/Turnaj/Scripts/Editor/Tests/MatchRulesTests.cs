@@ -131,5 +131,42 @@ namespace Turnaj.Tests {
                 Assert.Greater(wheels[0].motorTorque, 0f, "the robot drives again after release");
             } finally { Object.DestroyImmediate(go); }
         }
+
+        private static GameObject WithAudio(string name, bool clip, bool loop) {
+            var root = new GameObject(name);
+            var child = new GameObject("Audio");
+            child.transform.SetParent(root.transform);
+            var source = child.AddComponent<AudioSource>();
+            source.clip = clip ? AudioClip.Create("clip", 4410, 1, 44100, false) : null;
+            source.loop = loop;
+            return root;
+        }
+
+        [TestCase(true, true, true, TestName = "Music_ALoopingSourceWithAClip_IsMusic")]
+        [TestCase(true, false, false, TestName = "Music_ASoundEffectThatDoesNotLoop_IsNotMusic")]
+        [TestCase(false, true, false, TestName = "Music_ASourceWithoutAClip_IsNotMusic")]
+        public void Music_Detection(bool clip, bool loop, bool expected) {
+            var go = WithAudio("Arena", clip, loop);
+            try { Assert.AreEqual(expected, TournamentManager.HasMusic(go)); }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void Music_IsFoundInAnyOfTheObjects_AndMissingObjectsAreSkipped() {
+            var arena = new GameObject("Arena");
+            var robot = WithAudio("Robot", true, true);
+            try {
+                Assert.IsFalse(TournamentManager.HasMusic(arena, null), "nothing plays music");
+                Assert.IsTrue(TournamentManager.HasMusic(arena, null, robot), "the robot has music");
+            } finally { Object.DestroyImmediate(arena); Object.DestroyImmediate(robot); }
+        }
+
+        [Test]
+        public void Music_OnASwitchedOffObject_StillCounts() {
+            var go = WithAudio("Arena", true, true);
+            go.transform.GetChild(0).gameObject.SetActive(false); // the team's script switches it on later
+            try { Assert.IsTrue(TournamentManager.HasMusic(go)); }
+            finally { Object.DestroyImmediate(go); }
+        }
     }
 }

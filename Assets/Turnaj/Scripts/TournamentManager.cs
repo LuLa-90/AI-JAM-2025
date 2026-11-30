@@ -95,6 +95,9 @@ namespace Turnaj
         public AudioClip CountdownTickClip;
         [Tooltip("Optional sound on FIGHT!!")]
         public AudioClip FightClip;
+        [Tooltip("Default music. Plays looped in every round where neither the arena nor the two robots bring their own music (a looping Audio Source with a clip).")]
+        public AudioClip Music;
+        [Range(0f, 1f)] public float MusicVolume = 0.2f;
 
         [Header("Events")]
         [Tooltip("Invoked in every round when the referee starts it with the Space bar: the round is announced and the 3-2-1 countdown begins. The robots are still frozen.")]
@@ -236,6 +239,7 @@ namespace Turnaj
             arena = Instantiate(prefab, Vector3.zero, Quaternion.identity);
             arena.name = $"Arena R{round + 1} ({(owner == ArenaOwner.Neutral ? "neutral" : owner == ArenaOwner.TeamA ? NameA : NameB)})";
             Cameras.SetArena(arena);
+            UpdateDefaultMusic();
             EnterWaiting();
         }
 
@@ -628,6 +632,48 @@ namespace Turnaj
             {
                 wheel.motorTorque = 0f;
                 wheel.brakeTorque = frozen ? FrozenBrakeTorque : 0f;
+            }
+        }
+
+        /// <summary>True when any of the objects brings its own music: a looping Audio Source with a clip. Sound effects
+        /// do not loop, so they do not count. A switched-off source counts too; the team's script may start it later.</summary>
+        public static bool HasMusic(params GameObject[] roots)
+        {
+            foreach (var root in roots)
+            {
+                if (root == null) continue;
+                foreach (var source in root.GetComponentsInChildren<AudioSource>(true))
+                {
+                    if (source.loop && source.clip != null) return true;
+                }
+            }
+            return false;
+        }
+
+        private AudioSource musicSource;
+
+        /// <summary>Called for every round: the default music plays only when the round's arena and the robots have none.</summary>
+        private void UpdateDefaultMusic()
+        {
+            bool play = Music != null && !HasMusic(arena, robotA != null ? robotA.gameObject : null, robotB != null ? robotB.gameObject : null);
+            if (!play)
+            {
+                if (musicSource != null) musicSource.Stop();
+                return;
+            }
+            if (musicSource == null)
+            {
+                var go = new GameObject("Default Music");
+                go.transform.SetParent(transform, false);
+                musicSource = go.AddComponent<AudioSource>();
+                musicSource.playOnAwake = false;
+                musicSource.loop = true;
+            }
+            musicSource.volume = MusicVolume;
+            if (musicSource.clip != Music || !musicSource.isPlaying)
+            {
+                musicSource.clip = Music;
+                musicSource.Play();
             }
         }
 

@@ -176,7 +176,7 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
    - **trigger collider** (Box Collider so zapnutým **Is Trigger**);
    - jasnočervený materiál `Assets/Lights (Colors)/BrightRed` (pasca) alebo jasnozelený `Assets/Lights (Colors)/BrightGreen` (bonus);
    - tag `Trap` (pasca) alebo `Bonus` (bonus).
-4. Pridajte vzhľad, hudbu, zvuky, efekty alebo NPC podľa seba.
+4. Pridajte vzhľad, hudbu, zvuky, efekty alebo NPC podľa seba. Hudba je Audio Source s priradeným klipom a zapnutým **Loop**. Ak ju aréna ani roboty v danom kole nemajú, turnajová scéna hrá predvolenú hudbu.
 5. Voliteľne nastavte `ArenaViewAngle`: uhol kamery, z ktorého sa nápis na podlahe číta správne.
 6. Arénu uložte ako **samostatný prefab**, nie vnútri prefabu robota.
 
@@ -773,6 +773,7 @@ Po prezentáciách skontrolujte tímy po jednom vo validačnej scéne ([kapitola
 Hlasy sú v `Assets/Turnaj/Sounds` a priraďujú sa na objekte **Tournament** v časti **Sounds**: `round-1`, `round-2`, `final-round`, `flawless-victory`, `hahaha` (výhra kola) a `Lack of Action, Fight!` (rozdeľovač, pole **Lack Of Action Clip**).
 - Nahrávky kôl obsahujú aj slovo „Fight". Pole **Fight Cue Seconds** určuje, v ktorej sekunde nahrávky sa „Fight" začína, aby zaznelo až pri nápise „FIGHT!!".
 - Polia **Countdown Tick Clip** a **Fight Clip** sú voliteľné a predvolene prázdne.
+- Pole **Music** je predvolená hudba, hlasitosť určuje **Music Volume**. Hrá v slučke v každom kole, v ktorom aréna kola ani jeden z dvoch robotov nemá vlastnú hudbu. Rozhoduje sa pre každé kolo zvlášť, takže v neutrálnej aréne hrá vždy, ak ju nemajú roboty. Za vlastnú hudbu sa počíta Audio Source s priradeným klipom a zapnutým **Loop**, aj keď je vypnutý; zvukové efekty bez slučky sa nepočítajú. Prázdne pole = žiadna predvolená hudba.
 
 ---
 

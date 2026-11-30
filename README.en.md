@@ -176,7 +176,7 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
    - a **trigger collider** (a Box Collider with **Is Trigger** on);
    - the bright red material `Assets/Lights (Colors)/BrightRed` (trap) or the bright green `Assets/Lights (Colors)/BrightGreen` (bonus);
    - the tag `Trap` (trap) or `Bonus` (bonus).
-4. Add looks, music, sounds, effects or NPCs as you like.
+4. Add looks, music, sounds, effects or NPCs as you like. Music is an Audio Source with a clip assigned and **Loop** switched on. If neither the arena nor the robots have it in a round, the tournament scene plays the default music.
 5. Optionally set `ArenaViewAngle`: the camera angle from which the writing on the floor reads correctly.
 6. Save the arena as a **separate prefab**, not inside the robot prefab.
 
@@ -773,6 +773,7 @@ After the presentations check the teams one by one in the validation scene ([cha
 The voices are in `Assets/Turnaj/Sounds` and are assigned on the **Tournament** object in the **Sounds** section: `round-1`, `round-2`, `final-round`, `flawless-victory`, `hahaha` (round win) and `Lack of Action, Fight!` (separator, the **Lack Of Action Clip** field).
 - The round recordings also contain the word "Fight". The **Fight Cue Seconds** field sets at which second of the recording "Fight" begins, so that it sounds only with the "FIGHT!!" text.
 - The **Countdown Tick Clip** and **Fight Clip** fields are optional and empty by default.
+- The **Music** field is the default music; **Music Volume** sets its volume. It plays looped in every round where neither the round's arena nor either of the two robots has its own music. The decision is made for each round separately, so in the neutral arena it always plays unless the robots have music. Own music means an Audio Source with a clip assigned and **Loop** switched on, even when it is switched off; sound effects without a loop do not count. An empty field = no default music.
 
 ---
 
