@@ -537,7 +537,7 @@ V turnajovej scéne si môžete zápas vyskúšať vopred.
 | Num 4 / 6 | sledovanie tímu A / tímu B |
 | W ×2 | rozdeľovač (odtlačí roboty od seba) |
 | S ×2 | tichý rozdeľovač (to isté bez hlasu a nápisu) |
-| Q ×2 / E ×2 | knockout tímu A / tímu B |
+| Q ×2 / E ×2 | výhra kola pre tím vľavo (A) / vpravo (B); súper je vyradený |
 | R ×2 | opakovanie kola |
 | T | pauza / pokračovanie |
 

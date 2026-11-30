@@ -152,6 +152,29 @@ namespace Turnaj.Tests {
             } finally { Object.DestroyImmediate(go); Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
         }
 
+        // Team A is on the left of the screen, team B on the right.
+        [TestCase(true, "robotB", TestName = "RefereeWin_ForTheLeftTeam_KnocksOutTheRightRobot")]
+        [TestCase(false, "robotA", TestName = "RefereeWin_ForTheRightTeam_KnocksOutTheLeftRobot")]
+        public void RefereeWin(bool leftTeamWins, string expectedLoser) {
+            const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Validation/Robots/ReferenceBot.prefab");
+            var a = Object.Instantiate(prefab);
+            var b = Object.Instantiate(prefab);
+            var go = new GameObject("Tournament");
+            try {
+                var tm = go.AddComponent<TournamentManager>();
+                var type = typeof(TournamentManager);
+                type.GetField("robotA", Private).SetValue(tm, a.GetComponent<RobotAgent>());
+                type.GetField("robotB", Private).SetValue(tm, b.GetComponent<RobotAgent>());
+                var win = type.GetMethod("RefereeWin", Private);
+                Assert.IsNotNull(win, "RefereeWin(bool leftTeamWins)");
+
+                win.Invoke(tm, new object[] { leftTeamWins });
+
+                Assert.AreSame(type.GetField(expectedLoser, Private).GetValue(tm), type.GetField("pendingLoser", Private).GetValue(tm));
+            } finally { Object.DestroyImmediate(go); Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
+        }
+
         private static void SetFrozen(RobotAgent robot, bool frozen) =>
             typeof(TournamentManager)
                 .GetMethod("SetFrozen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)

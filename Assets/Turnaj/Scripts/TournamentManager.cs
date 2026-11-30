@@ -30,7 +30,7 @@ namespace Turnaj
     /// Runs ONE match (best of 3 rounds) per Play session. Teams are picked in the Inspector before Play.
     /// Round 1 = Team A's arena (A home), round 2 = Team B's arena (B home), round 3 = neutral arena (A home).
     /// Every round end goes through RobotAgent's own death path (zones to 0 -> OnRobotDie -> EndEpisode).
-    /// Referee keys (Game view focused): Space start, W×2 separator, Q×2 / E×2 knockout A / B, R×2 replay round, T pause.
+    /// Referee keys (Game view focused): Space start, W×2 separator, Q×2 / E×2 round win for the left (A) / right (B) team, R×2 replay round, T pause.
     /// </summary>
     public class TournamentManager : MonoBehaviour
     {
@@ -529,11 +529,11 @@ namespace Turnaj
             }
             if (kb.qKey.wasPressedThisFrame && pendingLoser == null)
             {
-                if (tapQ.Tap(now)) Knockout(robotA, RoundEndReason.Referee); else SetHint($"Q – press again to KNOCK OUT {NameA}");
+                if (tapQ.Tap(now)) RefereeWin(true); else SetHint($"Q – press again: {NameA} (left) WINS the round");
             }
             if (kb.eKey.wasPressedThisFrame && pendingLoser == null)
             {
-                if (tapE.Tap(now)) Knockout(robotB, RoundEndReason.Referee); else SetHint($"E – press again to KNOCK OUT {NameB}");
+                if (tapE.Tap(now)) RefereeWin(false); else SetHint($"E – press again: {NameB} (right) WINS the round");
             }
         }
 
@@ -541,6 +541,13 @@ namespace Turnaj
         {
             Hint = text;
             HintTime = Time.unscaledTime;
+        }
+
+        /// <summary>Referee decision: Q gives the round to the team on the left of the screen (team A), E to the team
+        /// on the right (team B). The other robot is knocked out.</summary>
+        private void RefereeWin(bool leftTeamWins)
+        {
+            Knockout(leftTeamWins ? robotB : robotA, RoundEndReason.Referee);
         }
 
         /// <summary>Sets every zone to 0; RobotAgent then dies by its own rule next frame.</summary>

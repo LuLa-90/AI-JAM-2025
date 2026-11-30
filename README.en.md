@@ -537,7 +537,7 @@ You can try a match in advance in the tournament scene.
 | Num 4 / 6 | follow team A / team B |
 | W ×2 | separator (pushes the robots apart) |
 | S ×2 | silent separator (the same without the voice and the text) |
-| Q ×2 / E ×2 | knockout of team A / team B |
+| Q ×2 / E ×2 | round win for the team on the left (A) / on the right (B); the opponent is knocked out |
 | R ×2 | replay the round |
 | T | pause / resume |
 
