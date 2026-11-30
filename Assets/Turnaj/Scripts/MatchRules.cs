@@ -9,7 +9,7 @@ namespace Turnaj {
         public const int RoundsToWin = 2;
         /// <summary>RobotAgent dies at weighted HP &lt;= 0.2; the HP bar is drawn from 0.2 to 1.</summary>
         public const float DeathHealth = 0.2f;
-        public const float FlawlessBarPercent = 0.51f;
+        public const float FlawlessBarPercent = 0.90f;
 
         /// <summary>League points: 2:0 = 3, 2:1 = 2, 1:2 = 1, 0:2 = 0.</summary>
         public static int LeaguePoints(int won, int lost) {
@@ -70,6 +70,15 @@ namespace Turnaj {
         /// <summary>How long the separator text stays: as long as its voice clip, but long enough to read.</summary>
         public static float SeparatorTextSeconds(float clipSeconds) {
             return Mathf.Max(1.5f, clipSeconds);
+        }
+
+        /// <summary>Voices at the end of a round, in the order they play: "Flawless victory" (only after a flawless
+        /// win) and then the round-won clip. Clips that are not assigned are skipped.</summary>
+        public static System.Collections.Generic.List<T> RoundEndClips<T>(bool flawless, T flawlessClip, T roundWonClip) where T : class {
+            var clips = new System.Collections.Generic.List<T>();
+            if (flawless && flawlessClip != null) clips.Add(flawlessClip);
+            if (roundWonClip != null) clips.Add(roundWonClip);
+            return clips;
         }
 
         /// <summary>Without the countdown: how long the "Round X" part of the round clip plays (up to the fight cue).</summary>

@@ -765,7 +765,7 @@ After the presentations check the teams one by one in the validation scene ([cha
 3. **During a round** the screen shows the HP panels of both teams, the round score and a timer that turns red below 10 s.
 4. **Return after a fall or flip:** the robot returns to its marker. If the opponent is closer than 0.5 m to it, the point mirrored through the arena's centre is used.
 5. **Separator (W ×2):** each robot gets a one-off push away from the opponent with a slight lift. It causes no damage by itself, but a fall that it causes is penalised as usual. It has a 1 s cooldown. The voice "Lack of Action, Fight!" plays and the same text is on the screen while the voice speaks (about 3 s). The `OnBreak` event is invoked.
-6. **End of a round:** a short message about the winner and a return to the waiting screen with the next round's name. "Flawless victory" is announced when the round's winner has more than 51 % HP on the indicator.
+6. **End of a round:** a short message about the winner and a return to the waiting screen with the next round's name. "Flawless victory" is announced when the round's winner has more than 90 % HP on the indicator; the round-win sound (**Round Won Clip**), which plays after every round, follows it.
 7. **Arena change:** objects that the arena created outside itself are destroyed by the scene when the round changes, and a warning is written to the Console.
 8. **End of the match:** the winner's screen with the score and the league points. The Inspector has the same summary and a row for every round; the **Copy result to clipboard** button copies it for entry on the web.
 

@@ -20,10 +20,28 @@ namespace Turnaj.Tests {
         }
 
         [Test]
-        public void MatchRules_IsFlawless_Above51PercentOfBar() {
-            Assert.IsTrue(MatchRules.IsFlawless(0.62f));   // bar 52.5 %
-            Assert.IsFalse(MatchRules.IsFlawless(0.60f));  // bar 50 %
-            Assert.IsFalse(MatchRules.IsFlawless(0.51f));  // raw 51 % is only ~39 % of the bar
+        public void MatchRules_IsFlawless_Above90PercentOfBar() {
+            Assert.IsTrue(MatchRules.IsFlawless(1f));      // bar 100 %
+            Assert.IsTrue(MatchRules.IsFlawless(0.93f));   // bar 91.25 %
+            Assert.IsFalse(MatchRules.IsFlawless(0.92f));  // bar exactly 90 % is not more than 90 %
+            Assert.IsFalse(MatchRules.IsFlawless(0.91f));  // raw 91 % is only 88.75 % of the bar
+            Assert.IsFalse(MatchRules.IsFlawless(0.62f));  // the old 51 % limit no longer counts
+        }
+
+        [Test]
+        public void RoundEnd_FlawlessWin_PlaysFlawlessAndThenRoundWon() {
+            CollectionAssert.AreEqual(new[] { "flawless", "won" }, MatchRules.RoundEndClips(true, "flawless", "won"));
+        }
+
+        [Test]
+        public void RoundEnd_OrdinaryWin_PlaysOnlyRoundWon() {
+            CollectionAssert.AreEqual(new[] { "won" }, MatchRules.RoundEndClips(false, "flawless", "won"));
+        }
+
+        [Test]
+        public void RoundEnd_MissingClipsAreSkipped() {
+            CollectionAssert.AreEqual(new[] { "won" }, MatchRules.RoundEndClips<string>(true, null, "won"));
+            CollectionAssert.IsEmpty(MatchRules.RoundEndClips<string>(false, "flawless", null));
         }
 
         [TestCase(0, 0, false)]

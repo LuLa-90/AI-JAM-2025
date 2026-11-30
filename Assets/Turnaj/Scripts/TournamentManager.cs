@@ -270,6 +270,7 @@ namespace Turnaj
         {
             StopRoutine(ref countdown);
             StopRoutine(ref afterRound);
+            StopRoutine(ref roundEndVoice);
             SetPaused(false);
             pendingLoser = null;
             suddenDeathDamage.Clear();
@@ -460,8 +461,22 @@ namespace Turnaj
             else if (reason == RoundEndReason.Referee) Hud.Flash("REFEREE DECISION", RoundOverDelay);
             else if (reason == RoundEndReason.SuddenDeath) Hud.Flash("SUDDEN DEATH", RoundOverDelay);
             else if (reason == RoundEndReason.Timeout) Hud.Flash("TIME! MORE HP WINS", RoundOverDelay);
-            Play(result.Flawless ? FlawlessClip : RoundWonClip);
+            StopRoutine(ref roundEndVoice);
+            roundEndVoice = StartCoroutine(PlayInTurn(MatchRules.RoundEndClips(result.Flawless, FlawlessClip, RoundWonClip)));
             afterRound = StartCoroutine(AfterRound());
+        }
+
+        private Coroutine roundEndVoice;
+
+        /// <summary>Plays the clips one after another, each when the one before it has ended.</summary>
+        private IEnumerator PlayInTurn(List<AudioClip> clips)
+        {
+            foreach (var clip in clips)
+            {
+                Play(clip);
+                yield return Wait(clip.length);
+            }
+            roundEndVoice = null;
         }
 
         private IEnumerator AfterRound()
