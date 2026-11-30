@@ -129,6 +129,29 @@ namespace Turnaj.Tests {
             Assert.AreEqual(expected, MatchRules.FightCallSeconds(fightClip, roundClip, cue), 1e-4f);
         }
 
+        [Test]
+        public void SilentBreak_SeparatesTheRobots_WithoutTouchingTheScreenText() {
+            const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Validation/Robots/ReferenceBot.prefab");
+            var a = Object.Instantiate(prefab, new Vector3(0f, 0f, -1f), Quaternion.identity);
+            var b = Object.Instantiate(prefab, new Vector3(0f, 0f, 1f), Quaternion.identity);
+            var go = new GameObject("Tournament");
+            try {
+                var tm = go.AddComponent<TournamentManager>(); // no HUD assigned: showing the text would throw
+                typeof(TournamentManager).GetField("robotA", Private).SetValue(tm, a.GetComponent<RobotAgent>());
+                typeof(TournamentManager).GetField("robotB", Private).SetValue(tm, b.GetComponent<RobotAgent>());
+                int breaks = 0;
+                tm.OnBreak.AddListener(() => breaks++);
+                var separate = typeof(TournamentManager).GetMethod("Separate", Private, null, new[] { typeof(bool) }, null);
+                Assert.IsNotNull(separate, "Separate(bool announce)");
+
+                separate.Invoke(tm, new object[] { false });
+
+                Assert.AreEqual(1, breaks, "the break really happened and OnBreak was invoked");
+                Assert.AreEqual("Separator used (silent)", tm.Hint);
+            } finally { Object.DestroyImmediate(go); Object.DestroyImmediate(a); Object.DestroyImmediate(b); }
+        }
+
         private static void SetFrozen(RobotAgent robot, bool frozen) =>
             typeof(TournamentManager)
                 .GetMethod("SetFrozen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)

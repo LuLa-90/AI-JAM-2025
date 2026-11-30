@@ -209,7 +209,7 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
 > |---|---|
 > | `OnRoundBegin` | rozhodca spustí kolo medzerníkom: zaznie názov kola a začne odpočítavanie 3-2-1. Roboty ešte stoja. |
 > | `OnFightStarted` | po odpočítaní sa roboty uvoľnia (nápis „FIGHT!!"). |
-> | `OnBreak` | rozhodca roboty rozdelí (W ×2, „Lack of Action, Fight!"). |
+> | `OnBreak` | rozhodca roboty rozdelí (W ×2, „Lack of Action, Fight!", alebo potichu S ×2). |
 >
 > Udalosti sa vyvolajú v každom kole. V trénovacej a validačnej scéne `TournamentManager` nie je, preto skript musí fungovať aj bez neho.
 >
@@ -536,6 +536,7 @@ V turnajovej scéne si môžete zápas vyskúšať vopred.
 | Num 1 / 3 | rotujúce kamery |
 | Num 4 / 6 | sledovanie tímu A / tímu B |
 | W ×2 | rozdeľovač (odtlačí roboty od seba) |
+| S ×2 | tichý rozdeľovač (to isté bez hlasu a nápisu) |
 | Q ×2 / E ×2 | knockout tímu A / tímu B |
 | R ×2 | opakovanie kola |
 | T | pauza / pokračovanie |
@@ -764,7 +765,7 @@ Po prezentáciách skontrolujte tímy po jednom vo validačnej scéne ([kapitola
 2. **Medzerník:** zaznie „Round 1" (alebo „Round 2", „Final round"), beží odpočítavanie 3-2-1, potom „FIGHT!!" a roboty sa uvoľnia. Odpočítavanie sa dá vypnúť poľom **Use Countdown** na objekte **Tournament**: vtedy zaznie názov kola, hneď po ňom „Fight" a roboty sa uvoľnia, až keď „Fight" doznie. Pri stlačení medzerníka sa vyvolá udalosť `OnRoundBegin` a pri uvoľnení robotov `OnFightStarted`; na udalosti `TournamentManager` sa môžu prihlásiť skripty tímov ([2.2](#22-domáca-aréna)).
 3. **Počas kola** sú na obrazovke panely HP oboch tímov, skóre kôl a časovač, ktorý pod 10 s sčervenie.
 4. **Návrat po páde alebo prevrátení:** robot sa vracia na svoju značku. Ak je súper bližšie než 0,5 m od nej, použije sa bod zrkadlený cez stred arény.
-5. **Rozdeľovač (W ×2):** každý robot dostane jednorazový odraz od súpera s miernym nadvihnutím. Sám nespôsobuje poškodenie, ale pád, ktorý vyvolá, sa trestá ako zvyčajne. Má prestávku 1 s. Zaznie hlas „Lack of Action, Fight!" a ten istý nápis je na obrazovke, kým hlas hovorí (asi 3 s). Vyvolá sa udalosť `OnBreak`.
+5. **Rozdeľovač (W ×2):** každý robot dostane jednorazový odraz od súpera s miernym nadvihnutím. Sám nespôsobuje poškodenie, ale pád, ktorý vyvolá, sa trestá ako zvyčajne. Má prestávku 1 s. Zaznie hlas „Lack of Action, Fight!" a ten istý nápis je na obrazovke, kým hlas hovorí (asi 3 s). Vyvolá sa udalosť `OnBreak`. **Tichý rozdeľovač (S ×2)** urobí to isté bez hlasu a bez nápisu; prestávku 1 s má spoločnú s W ×2 a udalosť `OnBreak` sa vyvolá tiež.
 6. **Koniec kola:** krátka správa o víťazovi a návrat na čakaciu obrazovku s názvom ďalšieho kola. „Flawless victory" zaznie, keď má víťaz kola na ukazovateli viac než 90 % HP; po ňom zaznie aj zvuk výhry kola (**Round Won Clip**), ktorý hrá po každom kole.
 7. **Výmena arény:** objekty, ktoré aréna vytvorila mimo seba, scéna pri zmene kola zničí a vypíše varovanie do konzoly.
 8. **Koniec zápasu:** obrazovka víťaza so skóre a ligovými bodmi. V Inspectore je rovnaký súhrn a riadok za každé kolo; tlačidlo **Copy result to clipboard** ho skopíruje na zapísanie na web.

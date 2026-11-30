@@ -104,7 +104,7 @@ namespace Turnaj
         [Header("Events")]
         [Tooltip("Invoked in every round when the referee starts it with the Space bar: the round is announced and the 3-2-1 countdown begins. The robots are still frozen.")]
         public UnityEvent OnRoundBegin = new UnityEvent();
-        [Tooltip("Invoked when the referee separates the robots (W twice, \"Lack of Action, Fight!\"). Not invoked while the separator is cooling down.")]
+        [Tooltip("Invoked when the referee separates the robots (W twice with \"Lack of Action, Fight!\", or S twice silently). Not invoked while the separator is cooling down.")]
         public UnityEvent OnBreak = new UnityEvent();
         [Tooltip("Invoked in every round at the moment the robots are released (after 3-2-1, on FIGHT!!). Team scripts subscribe to it to start their effects, visuals or music with the fight.")]
         public UnityEvent OnFightStarted = new UnityEvent();
@@ -130,7 +130,7 @@ namespace Turnaj
         private RobotAgent robotA, robotB;
         private GameObject matchRoot, arena;
         private AIJam.Validation.SceneRoots arenaRoots; // arena rule: runtime spawns must stay under the arena
-        private DoubleTap tapW, tapQ, tapE, tapR;
+        private DoubleTap tapW, tapS, tapQ, tapE, tapR;
         private float lastSeparator = -100f;
         private Coroutine countdown, afterRound;
         private RobotAgent pendingLoser;
@@ -159,6 +159,7 @@ namespace Turnaj
         private void Awake()
         {
             tapW = new DoubleTap(DoubleTapWindow);
+            tapS = new DoubleTap(DoubleTapWindow);
             tapQ = new DoubleTap(DoubleTapWindow);
             tapE = new DoubleTap(DoubleTapWindow);
             tapR = new DoubleTap(DoubleTapWindow);
@@ -520,7 +521,11 @@ namespace Turnaj
 
             if (kb.wKey.wasPressedThisFrame)
             {
-                if (tapW.Tap(now)) Separate(); else SetHint("W – press again to SEPARATE");
+                if (tapW.Tap(now)) Separate(true); else SetHint("W – press again to SEPARATE");
+            }
+            if (kb.sKey.wasPressedThisFrame)
+            {
+                if (tapS.Tap(now)) Separate(false); else SetHint("S – press again to SEPARATE silently");
             }
             if (kb.qKey.wasPressedThisFrame && pendingLoser == null)
             {
@@ -548,7 +553,8 @@ namespace Turnaj
             SetHint($"Knockout: {robot.name} ({reason})");
         }
 
-        private void Separate()
+        /// <summary>Pushes the robots apart. W twice announces it (voice and text); S twice does the same silently.</summary>
+        private void Separate(bool announce)
         {
             if (!TryUseSeparator(Time.unscaledTime))
             {
@@ -560,6 +566,11 @@ namespace Turnaj
             dir = dir.sqrMagnitude < 1e-4f ? Vector3.forward : dir.normalized;
             Push(robotA, -dir);
             Push(robotB, dir);
+            if (!announce)
+            {
+                SetHint("Separator used (silent)");
+                return;
+            }
             Hud.Flash(MatchRules.SeparatorText, MatchRules.SeparatorTextSeconds(LackOfActionClip != null ? LackOfActionClip.length : 0f));
             Play(LackOfActionClip);
             SetHint("Separator used");

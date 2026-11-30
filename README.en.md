@@ -209,7 +209,7 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
 > |---|---|
 > | `OnRoundBegin` | the referee starts the round with the Space bar: the round's name is announced and the 3-2-1 countdown begins. The robots still stand. |
 > | `OnFightStarted` | after the countdown the robots are released (the "FIGHT!!" text). |
-> | `OnBreak` | the referee separates the robots (W ×2, "Lack of Action, Fight!"). |
+> | `OnBreak` | the referee separates the robots (W ×2, "Lack of Action, Fight!", or silently with S ×2). |
 >
 > The events are invoked in every round. The training and validation scenes have no `TournamentManager`, so the script must also work without it.
 >
@@ -536,6 +536,7 @@ You can try a match in advance in the tournament scene.
 | Num 1 / 3 | rotating cameras |
 | Num 4 / 6 | follow team A / team B |
 | W ×2 | separator (pushes the robots apart) |
+| S ×2 | silent separator (the same without the voice and the text) |
 | Q ×2 / E ×2 | knockout of team A / team B |
 | R ×2 | replay the round |
 | T | pause / resume |
@@ -764,7 +765,7 @@ After the presentations check the teams one by one in the validation scene ([cha
 2. **Space bar:** "Round 1" (or "Round 2", "Final round") is announced, the 3-2-1 countdown runs, then "FIGHT!!" and the robots are released. The countdown can be switched off with the **Use Countdown** field on the **Tournament** object: then the round's name is announced, "Fight" follows at once, and the robots are released only when "Fight" has finished. Pressing the Space bar invokes the `OnRoundBegin` event and releasing the robots invokes `OnFightStarted`; team scripts can subscribe to the `TournamentManager` events ([2.2](#22-home-arena)).
 3. **During a round** the screen shows the HP panels of both teams, the round score and a timer that turns red below 10 s.
 4. **Return after a fall or flip:** the robot returns to its marker. If the opponent is closer than 0.5 m to it, the point mirrored through the arena's centre is used.
-5. **Separator (W ×2):** each robot gets a one-off push away from the opponent with a slight lift. It causes no damage by itself, but a fall that it causes is penalised as usual. It has a 1 s cooldown. The voice "Lack of Action, Fight!" plays and the same text is on the screen while the voice speaks (about 3 s). The `OnBreak` event is invoked.
+5. **Separator (W ×2):** each robot gets a one-off push away from the opponent with a slight lift. It causes no damage by itself, but a fall that it causes is penalised as usual. It has a 1 s cooldown. The voice "Lack of Action, Fight!" plays and the same text is on the screen while the voice speaks (about 3 s). The `OnBreak` event is invoked. The **silent separator (S ×2)** does the same without the voice and without the text; it shares the 1 s cooldown with W ×2 and the `OnBreak` event is invoked too.
 6. **End of a round:** a short message about the winner and a return to the waiting screen with the next round's name. "Flawless victory" is announced when the round's winner has more than 90 % HP on the indicator; the round-win sound (**Round Won Clip**), which plays after every round, follows it.
 7. **Arena change:** objects that the arena created outside itself are destroyed by the scene when the round changes, and a warning is written to the Console.
 8. **End of the match:** the winner's screen with the score and the league points. The Inspector has the same summary and a row for every round; the **Copy result to clipboard** button copies it for entry on the web.
