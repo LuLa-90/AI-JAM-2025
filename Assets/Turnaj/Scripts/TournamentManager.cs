@@ -75,6 +75,8 @@ namespace Turnaj
         public float RespawnClearance = 0.5f;
         [Tooltip("Seconds the knockout is shown before the next round's waiting screen.")]
         public float RoundOverDelay = 4f;
+        [Tooltip("On: the round is announced, 3-2-1 is counted and the robots are released on FIGHT!!. Off: no 3-2-1; the round clip plays, then the fight clip, and the robots are released when it ends.")]
+        public bool UseCountdown = true;
 
         [Header("Scene")]
         public TournamentHUD Hud;
@@ -290,16 +292,23 @@ namespace Turnaj
             Hud.SetTimer(RoundDuration, false);
             Hud.ShowCenter(MatchRules.RoundTitle(RoundIndex), Hud.AccentColor);
             Cameras.ShowFront();
-            yield return Wait(1.5f);
-            for (int i = 3; i >= 1; i--)
+            float roundSeconds = roundClip != null ? roundClip.length : 0f;
+            if (UseCountdown)
             {
-                Hud.ShowCenter(i.ToString(), Color.white);
-                Play(CountdownTickClip);
-                yield return Wait(1f);
+                yield return Wait(1.5f);
+                for (int i = 3; i >= 1; i--)
+                {
+                    Hud.ShowCenter(i.ToString(), Color.white);
+                    Play(CountdownTickClip);
+                    yield return Wait(1f);
+                }
             }
+            else yield return Wait(MatchRules.RoundAnnouncementSeconds(roundSeconds, cue)); // "Round X" to its end
             Hud.ShowCenter("FIGHT!!", Hud.DangerColor, 1.2f);
             if (FightClip != null) Play(FightClip);
             else PlayPart(roundClip, cue, -1f); // "Fight!" from the round clip
+            // without the countdown the robots wait until "Fight!" has been said
+            if (!UseCountdown) yield return Wait(MatchRules.FightCallSeconds(FightClip != null ? FightClip.length : 0f, roundSeconds, cue));
             ReleaseRobots();
             countdown = null;
         }

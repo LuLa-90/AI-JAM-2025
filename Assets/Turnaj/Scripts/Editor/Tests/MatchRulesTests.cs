@@ -97,6 +97,20 @@ namespace Turnaj.Tests {
             Assert.AreEqual(1.5f, MatchRules.SeparatorTextSeconds(0.3f), 1e-4f, "a very short clip");
         }
 
+        [TestCase(2.4f, 1.4f, 1.4f, TestName = "NoCountdown_RoundAnnouncement_LastsUntilTheFightCue")]
+        [TestCase(1.0f, 1.4f, 1.0f, TestName = "NoCountdown_RoundAnnouncement_IsNeverLongerThanItsClip")]
+        [TestCase(0f, 1.4f, 0f, TestName = "NoCountdown_RoundAnnouncement_WithoutAClipTakesNoTime")]
+        public void NoCountdown_RoundAnnouncement(float roundClip, float cue, float expected) {
+            Assert.AreEqual(expected, MatchRules.RoundAnnouncementSeconds(roundClip, cue), 1e-4f);
+        }
+
+        [TestCase(0.8f, 2.4f, 1.4f, 0.8f, TestName = "NoCountdown_FightCall_LastsAsLongAsTheFightClip")]
+        [TestCase(0f, 2.4f, 1.4f, 1.0f, TestName = "NoCountdown_FightCall_WithoutAFightClipIsTheRestOfTheRoundClip")]
+        [TestCase(0f, 0f, 1.4f, 0f, TestName = "NoCountdown_FightCall_WithoutAnyClipTakesNoTime")]
+        public void NoCountdown_FightCall(float fightClip, float roundClip, float cue, float expected) {
+            Assert.AreEqual(expected, MatchRules.FightCallSeconds(fightClip, roundClip, cue), 1e-4f);
+        }
+
         private static void SetFrozen(RobotAgent robot, bool frozen) =>
             typeof(TournamentManager)
                 .GetMethod("SetFrozen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)

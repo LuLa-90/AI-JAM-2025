@@ -761,7 +761,7 @@ Po prezentáciách skontrolujte tímy po jednom vo validačnej scéne ([kapitola
 
 ### 7.5 Priebeh zápasu v scéne
 1. **Čakacia obrazovka** (po Play a medzi kolami): „Tím A vs Tím B", názov kola a pomaly krúžiaca kamera. Roboty stoja zmrazené.
-2. **Medzerník:** zaznie „Round 1" (alebo „Round 2", „Final round"), beží odpočítavanie 3-2-1, potom „FIGHT!!" a roboty sa uvoľnia. Pri stlačení medzerníka sa vyvolá udalosť `OnRoundBegin` a pri uvoľnení robotov `OnFightStarted`; na udalosti `TournamentManager` sa môžu prihlásiť skripty tímov ([2.2](#22-domáca-aréna)).
+2. **Medzerník:** zaznie „Round 1" (alebo „Round 2", „Final round"), beží odpočítavanie 3-2-1, potom „FIGHT!!" a roboty sa uvoľnia. Odpočítavanie sa dá vypnúť poľom **Use Countdown** na objekte **Tournament**: vtedy zaznie názov kola, hneď po ňom „Fight" a roboty sa uvoľnia, až keď „Fight" doznie. Pri stlačení medzerníka sa vyvolá udalosť `OnRoundBegin` a pri uvoľnení robotov `OnFightStarted`; na udalosti `TournamentManager` sa môžu prihlásiť skripty tímov ([2.2](#22-domáca-aréna)).
 3. **Počas kola** sú na obrazovke panely HP oboch tímov, skóre kôl a časovač, ktorý pod 10 s sčervenie.
 4. **Návrat po páde alebo prevrátení:** robot sa vracia na svoju značku. Ak je súper bližšie než 0,5 m od nej, použije sa bod zrkadlený cez stred arény.
 5. **Rozdeľovač (W ×2):** každý robot dostane jednorazový odraz od súpera s miernym nadvihnutím. Sám nespôsobuje poškodenie, ale pád, ktorý vyvolá, sa trestá ako zvyčajne. Má prestávku 1 s. Zaznie hlas „Lack of Action, Fight!" a ten istý nápis je na obrazovke, kým hlas hovorí (asi 3 s). Vyvolá sa udalosť `OnBreak`.

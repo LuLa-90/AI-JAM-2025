@@ -72,6 +72,18 @@ namespace Turnaj {
             return Mathf.Max(1.5f, clipSeconds);
         }
 
+        /// <summary>Without the countdown: how long the "Round X" part of the round clip plays (up to the fight cue).</summary>
+        public static float RoundAnnouncementSeconds(float roundClipSeconds, float fightCue) {
+            return Mathf.Clamp(fightCue, 0f, roundClipSeconds);
+        }
+
+        /// <summary>Without the countdown: how long "Fight!" plays before the robots are released. It is the fight clip,
+        /// or the rest of the round clip after the fight cue when there is no fight clip.</summary>
+        public static float FightCallSeconds(float fightClipSeconds, float roundClipSeconds, float fightCue) {
+            if (fightClipSeconds > 0f) return fightClipSeconds;
+            return roundClipSeconds - RoundAnnouncementSeconds(roundClipSeconds, fightCue);
+        }
+
         public static string PointsLabel(int points) {
             return points == 1 ? "+1 point" : $"+{points} points";
         }
