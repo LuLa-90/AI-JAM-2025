@@ -96,5 +96,40 @@ namespace Turnaj.Tests {
             Assert.AreEqual(1.5f, MatchRules.SeparatorTextSeconds(0f), 1e-4f, "no clip assigned");
             Assert.AreEqual(1.5f, MatchRules.SeparatorTextSeconds(0.3f), 1e-4f, "a very short clip");
         }
+
+        private static void SetFrozen(RobotAgent robot, bool frozen) =>
+            typeof(TournamentManager)
+                .GetMethod("SetFrozen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { robot, frozen });
+
+        [Test]
+        public void Frozen_RobotCannotSpinUpItsWheels_AndStartsFromRestWhenReleased() {
+            var go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Validation/Robots/ReferenceBot.prefab"));
+            try {
+                var robot = go.GetComponent<RobotAgent>();
+                var movement = go.GetComponent<RobotMovement>();
+                var wheels = go.GetComponentsInChildren<WheelCollider>();
+                Assert.Greater(wheels.Length, 0);
+                foreach (var w in wheels) w.motorTorque = 25f; // the model was driving at full throttle
+
+                SetFrozen(robot, true);
+                Assert.IsTrue(movement.stationaryRobot, "the drive script takes no input while frozen");
+                foreach (var w in wheels) {
+                    Assert.AreEqual(0f, w.motorTorque, "no torque left on a frozen wheel");
+                    Assert.Greater(w.brakeTorque, 0f, "a frozen wheel is braked so it cannot keep spinning");
+                }
+                movement.ApplyBothTrackInputs(1f, 1f);
+                foreach (var w in wheels) Assert.AreEqual(0f, w.motorTorque, "input during the countdown is ignored");
+
+                SetFrozen(robot, false);
+                Assert.IsFalse(movement.stationaryRobot);
+                foreach (var w in wheels) {
+                    Assert.AreEqual(0f, w.motorTorque, "released from rest");
+                    Assert.AreEqual(0f, w.brakeTorque, "brake off");
+                }
+                movement.ApplyBothTrackInputs(1f, 1f);
+                Assert.Greater(wheels[0].motorTorque, 0f, "the robot drives again after release");
+            } finally { Object.DestroyImmediate(go); }
+        }
     }
 }

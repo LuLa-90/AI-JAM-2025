@@ -620,7 +620,19 @@ namespace Turnaj
                 }
                 rb.isKinematic = frozen;
             }
+            // The model keeps deciding while the robot is frozen. Without this its wheels would spin up to full
+            // speed during the countdown and the robot would shoot off the moment it is released.
+            var movement = robot.GetComponent<RobotMovement>();
+            if (movement != null) movement.stationaryRobot = frozen;
+            foreach (var wheel in robot.GetComponentsInChildren<WheelCollider>())
+            {
+                wheel.motorTorque = 0f;
+                wheel.brakeTorque = frozen ? FrozenBrakeTorque : 0f;
+            }
         }
+
+        /// <summary>Brake on every wheel of a frozen robot; far above the drive torque, so the wheels stand still.</summary>
+        private const float FrozenBrakeTorque = 1000f;
 
         /// <summary>Plays clip from <paramref name="from"/> s, stopping at <paramref name="to"/> s (to &lt; 0 = to the end).</summary>
         private void PlayPart(AudioClip clip, float from, float to)
