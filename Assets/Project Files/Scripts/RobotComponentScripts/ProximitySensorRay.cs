@@ -31,7 +31,7 @@ public class ProximitySensorRay : MonoBehaviour
     }
 
     /// <summary>
-    /// What a ray hit: 1 = arena, 2 = robot, 3 = bonus, 0 = anything else.
+    /// What a ray hit: 1 = arena, 2 = robot, 3 = bonus, 4 = trap, 0 = anything else.
     /// The arm has its own Rigidbody and tag (RobotArm): an enemy's arm counts as a robot, the robot's own arm doesn't.
     /// </summary>
     /// <param name="hitBody">RaycastHit.transform: the Rigidbody's object, or the collider's own object without one.</param>
@@ -40,6 +40,7 @@ public class ProximitySensorRay : MonoBehaviour
             case "Arena": return 1;
             case "Robot": return 2;
             case "Bonus": return 3;
+            case "Trap": return 4;
             case "RobotArm":
                 var owner = hitBody.GetComponentInParent<RobotAgent>();
                 return owner != null && owner != ownRobot ? 2 : 0;

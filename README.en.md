@@ -153,7 +153,7 @@ Procedure:
    - Mount the camera (`RobotCameraSensor`) on the body or on a bumper. `ButtMarker` belongs on the back of the robot: its cylinder sticks out of the body to the rear and the `MarkerHitPoint` ball at its end touches nothing else (rule 6.2.2, point 3). Do not rotate it or shift it to the side; you can shift it up and down, and forward and back only as far as these rules still hold.
    - Keep the battery free: no other part may overlap it.
    - Do not put a bumper on the back of the body, and do not push it more than 5 cm into the wheels.
-4. **Add sensors** (`ProximityRays`, `ButtSensorReciever`) to suit your strategy. The camera sees walls as black, so if the robot should sense walls, add `ProximityRays`.
+4. **Add sensors** (`ProximityRays`, `ButtSensorReciever`) to suit your strategy. The camera sees walls as black, so if the robot should sense walls, add `ProximityRays`. Besides the distance, the sensor can report what the nearest ray hit (its `Rayinfo` output): 1 = arena, 2 = robot, 3 = bonus, 4 = trap, 0 = anything else.
 5. Do not set the **agent-view colours** by hand. The `PartVisionColor` component on every part does it ([rule 6.2.5](#625-agent-view)).
 6. Optionally add a fancy model in the **TournamentView** layer, without colliders.
 7. Drag the robot into the Project window and **save it as a prefab** in your team's folder.

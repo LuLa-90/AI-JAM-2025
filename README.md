@@ -153,7 +153,7 @@ Postup:
    - Kameru (`RobotCameraSensor`) posaďte na telo alebo na nárazník. `ButtMarker` patrí na zadnú stranu robota: jeho valček trčí z tela dozadu a guľka `MarkerHitPoint` na jeho konci sa ničoho iného nedotýka (pravidlo 6.2.2, bod 3). Neotáčajte ho a neposúvajte do strany; posunúť ho môžete hore a dole, dopredu a dozadu iba tak, aby tieto pravidlá stále platili.
    - Batériu nechajte voľnú: žiadny iný diel ju nesmie prekrývať.
    - Nárazník nedávajte na zadnú stranu tela a nezasúvajte ho do kolies hlbšie než 5 cm.
-4. **Pridajte senzory** (`ProximityRays`, `ButtSensorReciever`) podľa svojej stratégie. Kamera vidí steny čierne, takže ak má robot vnímať steny, pridajte `ProximityRays`.
+4. **Pridajte senzory** (`ProximityRays`, `ButtSensorReciever`) podľa svojej stratégie. Kamera vidí steny čierne, takže ak má robot vnímať steny, pridajte `ProximityRays`. Okrem vzdialenosti vie senzor hlásiť aj to, čo najbližší lúč zasiahol (výstup `Rayinfo`): 1 = aréna, 2 = robot, 3 = bonus, 4 = pasca, 0 = čokoľvek iné.
 5. **Farby pohľadu agenta** nenastavujte ručne. Robí to komponent `PartVisionColor` na každom diele ([pravidlo 6.2.5](#625-pohľad-agenta)).
 6. Voliteľne pridajte efektný model vo vrstve **TournamentView**, bez colliderov.
 7. Robota pretiahnite do okna Project a **uložte ho ako prefab** do priečinka svojho tímu.

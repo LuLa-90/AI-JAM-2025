@@ -399,6 +399,14 @@ namespace AIJam.RobotScripts.Tests {
         }
 
         [Test]
+        public void ProximityHitType_TrapHasItsOwnType_DifferentFromBonus() {
+            var own = Robot("A").GetComponent<RobotAgent>();
+
+            Assert.AreEqual(4, ProximitySensorRay.HitType(Box("mine", Far, true, "Trap").transform, own), "a trap is reported");
+            Assert.AreEqual(3, ProximitySensorRay.HitType(Box("buff", Far, true, "Bonus").transform, own), "a bonus keeps its type");
+        }
+
+        [Test]
         public void ProximityHitType_EnemyArmCountsAsRobot_OwnArmDoesNot() {
             var a = Robot("A");
             var b = Robot("B");
