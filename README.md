@@ -120,9 +120,8 @@ git clone --depth 1 https://github.com/LuLa-90/AI-JAM-2025.git D:\AI-JAM-2026
 | `Assets/Prefabs/Base Shapes` | Diely na stavbu (telá, ramená, kolesá, nárazníky, senzory) |
 | `Assets/Prefabs/Robot Agent Template.prefab` | Robot, z ktorého začínate |
 | `Assets/konfig.yaml` | Nastavenia trénera (hyperparametre PPO) |
-| `Assets/DatabaseOfRobots` | Roboty tímov z minulého ročníka s ich modelmi: súperi na tréning ([3.4](#34-imitačné-učenie-a-roboty-z-minulého-ročníka-voliteľné)) |
+| `Assets/Turnaj/Teams/2025` | Roboty tímov z minulého ročníka s ich modelmi: súperi na tréning ([3.4](#34-imitačné-učenie-a-roboty-z-minulého-ročníka-voliteľné)) |
 | `Assets/Demonstrations` | Nahraté ukážky jazdy pre imitačné učenie (3.4) |
-| `Assets/Training Results` | Modely zo skúšobných tréningov počas vývoja projektu a robot `Firehawk` |
 | `Assets/Validation/Robots/ReferenceBot.prefab` | Robot, ktorý spĺňa všetky pravidlá. Použite ho ako vzor. |
 
 ---
@@ -174,7 +173,7 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
 3. Pridajte svoje **pasce a bonusy**: vlastné skripty na trigger collideroch. V pohľade robota (vrstva RobotView) musí byť každá pasca a každý bonus **kocka (Cube)**, ktorá má:
    - mierku (Scale) **0.2, 0.2, 0.2**;
    - **trigger collider** (Box Collider so zapnutým **Is Trigger**);
-   - jasnočervený materiál `Assets/Lights (Colors)/BrightRed` (pasca) alebo jasnozelený `Assets/Lights (Colors)/BrightGreen` (bonus);
+   - jasnočervený materiál `Assets/Project Files/Lights (Colors)/BrightRed` (pasca) alebo jasnozelený `Assets/Project Files/Lights (Colors)/BrightGreen` (bonus);
    - tag `Trap` (pasca) alebo `Bonus` (bonus).
 4. Pridajte vzhľad, hudbu, zvuky, efekty alebo NPC podľa seba. Hudba je Audio Source s priradeným klipom a zapnutým **Loop**. Ak ju aréna ani roboty v danom kole nemajú, turnajová scéna hrá predvolenú hudbu.
 5. Voliteľne nastavte `ArenaViewAngle`: uhol kamery, z ktorého sa nápis na podlahe číta správne.
@@ -190,7 +189,7 @@ Otvorte **ArenaScene**. Začnite z kópie `Assets/Turnaj/Prefabs/NeutralArena` (
 > - Odmenu dávajte **pri vstupe**, nie v každom kroku.
 > - Súčet za epizódu držte najviac okolo ±0.25. Výhra na čas má hodnotu 0.5 a knockout 1; pri vyšších odmenách sa robot naučí zbierať bonusy namiesto boja.
 >
-> **Hotový príklad:** `Assets/Scripts/HelperScripts/TrapBonusReward.cs`. Pridajte ho na objekt s trigger colliderom a v Inspectore nastavte **Reward** (záporné číslo pre pascu, kladné pre bonus). Účinok svojej pasce alebo bonusu doplňte vo vlastnom skripte, alebo tento skript rozšírte.
+> **Hotový príklad:** `Assets/Project Files/Scripts/HelperScripts/TrapBonusReward.cs`. Pridajte ho na objekt s trigger colliderom a v Inspectore nastavte **Reward** (záporné číslo pre pascu, kladné pre bonus). Účinok svojej pasce alebo bonusu doplňte vo vlastnom skripte, alebo tento skript rozšírte.
 >
 > ```csharp
 > public class TrapBonusReward : MonoBehaviour {
@@ -300,7 +299,7 @@ Príklady sú v `Assets/Turnaj/Teams`.
 ### 3.1 Príprava trénovacej scény
 1. Otvorte **TrainingScene** a vyberte **AIJamManager**:
    - **Robot Prefab A:** váš robot. Tento sa učí.
-   - **Robot Prefab B:** jeho súper. Môže to byť znova váš robot (obe kópie sa učia tú istú politiku), referenčný robot alebo niektorý robot z minulého ročníka z `Assets/DatabaseOfRobots` ([3.4](#34-imitačné-učenie-a-roboty-z-minulého-ročníka-voliteľné)).
+   - **Robot Prefab B:** jeho súper. Môže to byť znova váš robot (obe kópie sa učia tú istú politiku), referenčný robot alebo niektorý robot z minulého ročníka z `Assets/Turnaj/Teams/2025` ([3.4](#34-imitačné-učenie-a-roboty-z-minulého-ročníka-voliteľné)).
    - **Team Arena Prefab** *(voliteľné)*: prefab vašej domácej arény ([2.2](#22-domáca-aréna)). Keď ho priradíte, tréning beží vo vašej aréne s jej pascami a bonusmi; keď pole necháte prázdne, použije sa neutrálna aréna scény. Roboty pri tréningu štartujú na náhodných miestach okolo stredu, značky Home a Guest sa nepoužívajú.
    - **Num Of Arenas:** One, Three alebo Five. Viac arén zbiera skúsenosti rýchlejšie, ale potrebuje výkonnejší počítač.
 
@@ -440,7 +439,7 @@ Ukážku určuje riadok `demo_path` v časti `behavioral_cloning`. Môže to by�
 
 **Nahratie bez klávesnice (DemoDriver).** Ak k Demonstration Recorderu pridáte na robota aj komponent **Demo Driver**, robot v režime Heuristic Only jazdí sám: otočí sa k súperovi, narazí, cúvne a narazí znova. Takto vznikli ukážky `RamEnemy`. Hodí sa to, keď chcete ukážky presne pre svoje senzory a nechcete jazdiť ručne. Pri piatich arénach získate za dve minúty asi 5 600 krokov. Pred odovzdaním robota oba komponenty odstráňte; validácia na `DemoDriver` upozorní ako na vlastný skript.
 
-**Pokračovanie z hotového modelu (učiteľ a žiak).** Nový robot môže začať s váhami hotového modelu namiesto náhodných. Skript `Assets/train_student.ps1` skopíruje váhy modelu Santabumpers (`Assets/DatabaseOfRobots/DJeMenTi`) do súboru `Student_Initialized.pt` a spustí tréning s konfiguráciou `Assets/robot_teacher_student.yaml`. Spustite ho v prostredí `mlagents` z priečinka projektu:
+**Pokračovanie z hotového modelu (učiteľ a žiak).** Nový robot môže začať s váhami hotového modelu namiesto náhodných. Skript `Assets/train_student.ps1` skopíruje váhy modelu Santabumpers (`Assets/Turnaj/Teams/2025/DJeMenTi`) do súboru `Student_Initialized.pt` a spustí tréning s konfiguráciou `Assets/robot_teacher_student.yaml`. Spustite ho v prostredí `mlagents` z priečinka projektu:
 
 ```
 powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
@@ -448,7 +447,7 @@ powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
 
 Funguje to iba vtedy, keď má žiak rovnaké pozorovania a akcie ako učiteľ a Behavior Name `RobotAgent`. Santabumpers má Space Size 7, takže tohtoročnému robotovi (Space Size 10) učiteľom byť nemôže. Ako učiteľa použite model natrénovaný tento rok: zmeňte cestu `teacher_path` v `initialize_student.py`. Prenáša sa iba rozhodovacia sieť; varovania trénera „Failed to load for module Optimizer“ sú preto v poriadku.
 
-**Roboty z minulého ročníka** sú v `Assets/DatabaseOfRobots`, každý tím vo vlastnom priečinku s prefabom robota a jeho modelom `.onnx`. Môžete ich použiť ako súperov pri tréningu: priraďte prefab do **Robot Prefab B**.
+**Roboty z minulého ročníka** sú v `Assets/Turnaj/Teams/2025`, každý tím vo vlastnom priečinku s prefabom robota a jeho modelom `.onnx`. Môžete ich použiť ako súperov pri tréningu: priraďte prefab do **Robot Prefab B**.
 
 > **Pri robotoch z minulého ročníka musíte prepnúť Behavior Type.** Otvorte prefab robota a v komponente **Behavior Parameters** nastavte **Behavior Type = Inference Only**. Inak ho trainer začne trénovať namiesto toho, aby robot jazdil podľa svojho modelu (pozri poznámku v [3.1](#31-príprava-trénovacej-scény)).
  Ich modely vznikli pred úpravou poškodenia, preto nemusia bojovať tak dobre ako vlani. Prefaby v koreni priečinkov tímov (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) sa v TrainingScene načítajú a bojujú bez chýb. Majú Space Size 7, takže validáciou neprejdú; ako súperom pri tréningu to nevadí.

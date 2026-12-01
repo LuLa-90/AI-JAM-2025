@@ -1300,10 +1300,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d6cdc4dbcdd752a4a9fdaaaf52f68151, type: 2}
   - {fileID: 11400000, guid: f3107fc170abeac41b9e042199110224, type: 2}
   - {fileID: 11400000, guid: 7e9ece406856e8b4ba0601cee5e9a945, type: 2}
-  - {fileID: 11400000, guid: 55ff934d3cdca3447869f1a8682924d1, type: 2}
-  - {fileID: 11400000, guid: 2b3c52663da9679478e38276039ae1dc, type: 2}
   TeamAIndex: 0
-  TeamBIndex: 7
+  TeamBIndex: 4
   NeutralArenaPrefab: {fileID: 680453617655590830, guid: 6560c5679fcc66743b63061c3ed4b8f7, type: 3}
   Rules: {fileID: 11400000, guid: aa25ab8605f98f64ca2fbd471acbd5ab, type: 2}
   IgnoreValidation: 0
@@ -1314,6 +1312,7 @@ MonoBehaviour:
   SeparatorCooldown: 1
   RespawnClearance: 0.5
   RoundOverDelay: 4
+  UseCountdown: 0
   Hud: {fileID: 1796136339}
   Cameras: {fileID: 1330245293}
   Voice: {fileID: 1796136340}
@@ -1326,6 +1325,8 @@ MonoBehaviour:
   LackOfActionClip: {fileID: 8300000, guid: 48cae692667f09a46a46908f6f022034, type: 3}
   CountdownTickClip: {fileID: 0}
   FightClip: {fileID: 0}
+  Music: {fileID: 8300000, guid: 49cdc3a771c0b2948aedc2a9e0a42a65, type: 3}
+  MusicVolume: 0.2
   OnRoundBegin:
     m_PersistentCalls:
       m_Calls: []

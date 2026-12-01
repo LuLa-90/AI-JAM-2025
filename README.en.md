@@ -120,9 +120,8 @@ git clone --depth 1 https://github.com/LuLa-90/AI-JAM-2025.git D:\AI-JAM-2026
 | `Assets/Prefabs/Base Shapes` | Building parts (bodies, arms, wheels, bumpers, sensors) |
 | `Assets/Prefabs/Robot Agent Template.prefab` | The robot you start from |
 | `Assets/konfig.yaml` | Trainer settings (PPO hyperparameters) |
-| `Assets/DatabaseOfRobots` | Last year's team robots with their models: opponents for training ([3.4](#34-imitation-learning-and-last-years-robots-optional)) |
+| `Assets/Turnaj/Teams/2025` | Last year's team robots with their models: opponents for training ([3.4](#34-imitation-learning-and-last-years-robots-optional)) |
 | `Assets/Demonstrations` | Recorded driving demonstrations for imitation learning (3.4) |
-| `Assets/Training Results` | Models from trial trainings during the project's development, and the `Firehawk` robot |
 | `Assets/Validation/Robots/ReferenceBot.prefab` | A robot that meets every rule. Use it as a model. |
 
 ---
@@ -174,7 +173,7 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
 3. Add your **traps and bonuses**: your own scripts on trigger colliders. In the robot's view (the RobotView layer) every trap and every bonus must be a **box (Cube)** that has:
    - scale **0.2, 0.2, 0.2**;
    - a **trigger collider** (a Box Collider with **Is Trigger** on);
-   - the bright red material `Assets/Lights (Colors)/BrightRed` (trap) or the bright green `Assets/Lights (Colors)/BrightGreen` (bonus);
+   - the bright red material `Assets/Project Files/Lights (Colors)/BrightRed` (trap) or the bright green `Assets/Project Files/Lights (Colors)/BrightGreen` (bonus);
    - the tag `Trap` (trap) or `Bonus` (bonus).
 4. Add looks, music, sounds, effects or NPCs as you like. Music is an Audio Source with a clip assigned and **Loop** switched on. If neither the arena nor the robots have it in a round, the tournament scene plays the default music.
 5. Optionally set `ArenaViewAngle`: the camera angle from which the writing on the floor reads correctly.
@@ -190,7 +189,7 @@ Open **ArenaScene**. Start from a copy of `Assets/Turnaj/Prefabs/NeutralArena` (
 > - Give the reward **on entry**, not on every step.
 > - Keep the total per episode at most about ±0.25. A win on time is worth 0.5 and a knockout 1; with higher rewards the robot learns to collect bonuses instead of fighting.
 >
-> **Ready-made example:** `Assets/Scripts/HelperScripts/TrapBonusReward.cs`. Add it to the object with the trigger collider and set **Reward** in the Inspector (a negative number for a trap, a positive one for a bonus). Add the effect of your trap or bonus in a script of your own, or extend this one.
+> **Ready-made example:** `Assets/Project Files/Scripts/HelperScripts/TrapBonusReward.cs`. Add it to the object with the trigger collider and set **Reward** in the Inspector (a negative number for a trap, a positive one for a bonus). Add the effect of your trap or bonus in a script of your own, or extend this one.
 >
 > ```csharp
 > public class TrapBonusReward : MonoBehaviour {
@@ -300,7 +299,7 @@ What is in which prefab. The damage and resistance values of the zones are in se
 ### 3.1 Preparing the training scene
 1. Open **TrainingScene** and select **AIJamManager**:
    - **Robot Prefab A:** your robot. This one learns.
-   - **Robot Prefab B:** its opponent. It can be your robot again (both copies learn the same policy), the reference robot, or one of last year's robots from `Assets/DatabaseOfRobots` ([3.4](#34-imitation-learning-and-last-years-robots-optional)).
+   - **Robot Prefab B:** its opponent. It can be your robot again (both copies learn the same policy), the reference robot, or one of last year's robots from `Assets/Turnaj/Teams/2025` ([3.4](#34-imitation-learning-and-last-years-robots-optional)).
    - **Team Arena Prefab** *(optional)*: the prefab of your home arena ([2.2](#22-home-arena)). When you assign it, training runs in your arena with its traps and bonuses; when you leave the field empty, the scene's neutral arena is used. During training the robots start at random places around the centre; the Home and Guest markers are not used.
    - **Num Of Arenas:** One, Three or Five. More arenas collect experience faster, but need a more powerful computer.
 
@@ -440,7 +439,7 @@ The demonstration is set by the `demo_path` line in the `behavioral_cloning` sec
 
 **Recording without a keyboard (DemoDriver).** If you add the **Demo Driver** component to the robot along with the Demonstration Recorder, the robot drives itself in Heuristic Only mode: it turns to the opponent, rams, backs off and rams again. This is how the `RamEnemy` demonstrations were made. It is useful when you want demonstrations exactly for your sensors and do not want to drive by hand. With five arenas you get about 5,600 steps in two minutes. Remove both components before handing the robot in; validation reports `DemoDriver` as a custom script.
 
-**Continuing from a finished model (teacher and student).** A new robot can start with the weights of a finished model instead of random ones. The script `Assets/train_student.ps1` copies the weights of the Santabumpers model (`Assets/DatabaseOfRobots/DJeMenTi`) into the file `Student_Initialized.pt` and starts training with the configuration `Assets/robot_teacher_student.yaml`. Run it in the `mlagents` environment from the project folder:
+**Continuing from a finished model (teacher and student).** A new robot can start with the weights of a finished model instead of random ones. The script `Assets/train_student.ps1` copies the weights of the Santabumpers model (`Assets/Turnaj/Teams/2025/DJeMenTi`) into the file `Student_Initialized.pt` and starts training with the configuration `Assets/robot_teacher_student.yaml`. Run it in the `mlagents` environment from the project folder:
 
 ```
 powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
@@ -448,7 +447,7 @@ powershell -ExecutionPolicy Bypass -File Assets\train_student.ps1
 
 It works only when the student has the same observations and actions as the teacher and the Behavior Name `RobotAgent`. Santabumpers has Space Size 7, so it cannot be the teacher of this year's robot (Space Size 10). Use a model trained this year as the teacher: change the `teacher_path` path in `initialize_student.py`. Only the decision network is transferred; the trainer's warnings "Failed to load for module Optimizer" are therefore fine.
 
-**Last year's robots** are in `Assets/DatabaseOfRobots`, each team in its own folder with the robot's prefab and its `.onnx` model. You can use them as opponents in training: assign the prefab to **Robot Prefab B**.
+**Last year's robots** are in `Assets/Turnaj/Teams/2025`, each team in its own folder with the robot's prefab and its `.onnx` model. You can use them as opponents in training: assign the prefab to **Robot Prefab B**.
 
 > **With last year's robots you must switch the Behavior Type.** Open the robot's prefab and in the **Behavior Parameters** component set **Behavior Type = Inference Only**. Otherwise the trainer starts training it instead of the robot driving by its own model (see the note in [3.1](#31-preparing-the-training-scene)).
  Their models were made before the damage was adjusted, so they may not fight as well as last year. The prefabs in the root of the team folders (GREGORI, Santabumpers, Rumba2, Job_B 1, Kodzilla pokus, Panzeres) load and fight in TrainingScene without errors. They have Space Size 7, so they do not pass validation; for a training opponent that does not matter.

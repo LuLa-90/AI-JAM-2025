@@ -103,9 +103,11 @@ InitTestScene*.unity*
 /Assets/Prefabs/Backups/Modry Punkac.prefab.meta
 /Assets/TextMesh Pro
 /Assets/TextMesh Pro.meta
+/Assets/Project Files/TextMesh Pro
+/Assets/Project Files/TextMesh Pro.meta
 /Assets/Prefabs/Backups
-/Assets/ML-Agents/Timers
-/Assets/ML-Agents/Timers.meta
+/Assets/ML-Agents
+/Assets/ML-Agents.meta
 
 # ML-Agents training logs
 /Assets/results/
@@ -120,3 +122,7 @@ InitTestScene*.unity*
 # Local testing assets, not part of the project
 /Assets/ignore/
 /Assets/ignore.meta
+
+# Team arenas of the 2026 event: kept locally, not needed in the repository
+/Assets/Turnaj/Teams/2026/*/arena/
+/Assets/Turnaj/Teams/2026/*/arena.meta

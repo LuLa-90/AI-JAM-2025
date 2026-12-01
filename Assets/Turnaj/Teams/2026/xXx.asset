@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Turnaj.soTeam
   TeamName: xXx
   RobotPrefab: {fileID: 1414303498216513865, guid: 790780c67e1cb204dafdb7c056a84b1f, type: 3}
-  ArenaPrefab: {fileID: 680453617655590830, guid: 6560c5679fcc66743b63061c3ed4b8f7, type: 3}
+  ArenaPrefab: {fileID: 680453617655590830, guid: 27b949714f789264282ae7315240fc88, type: 3}
